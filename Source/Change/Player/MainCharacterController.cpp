@@ -73,9 +73,6 @@ void AMainCharacterController::SetupInputComponent()
 		subsystem->AddMappingContext(InputMappingContext, 0);
 	}
 
-
-	InputComponent->BindKey(EKeys::G, IE_Pressed, this, &AMainCharacterController::OnIA_TransformBoar);
-
 	// 移動のIAが設定された場合
 	if (IA_PlayerMove) {
 		// 移動処理と入力のバインド
@@ -111,19 +108,17 @@ void AMainCharacterController::SetupInputComponent()
 		);
 	}
 
-	// 熊に変身のIAが設定された場合
-	if (IA_TransformBear)
+	// 兎に変身のIAが設定された場合
+	if (IA_TransformElephant)
 	{
-		// ボタンが押された瞬間
+		// ボタンが押された瞬間 (Started)
 		EnhancedInputComponent->BindAction(
-			IA_TransformBear,
+			IA_TransformElephant,
 			ETriggerEvent::Started,
 			this,
-			&AMainCharacterController::OnIA_TransformBear
+			&AMainCharacterController::OnIA_TransformElephant
 		);
-		
 	}
-	else UE_LOG(LogTemp, Error, TEXT("not find bear"));
 
 	// 変身の解除のIAが設定された場合
 	if (IA_TransformCancel)
@@ -206,14 +201,14 @@ void AMainCharacterController::OnIA_TransformRabbit()
 	MainCharacter->UpdateTransformRabbit();
 }
 
-// 熊に変身するボタンが押されたら呼び出される関数
-void AMainCharacterController::OnIA_TransformBear()
+// 兎に変身するボタンが押されたら呼び出される関数
+void AMainCharacterController::OnIA_TransformElephant()
 {
 	// 入力を受け付けないと設定する場合、処理しない
 	if (!bEnableInput)
 		return;
 
-	MainCharacter->UpdateTransformBear();
+	MainCharacter->UpdateTransformElephant();
 }
 
 // 変身を解除するボタンが押されたら呼び出される関数

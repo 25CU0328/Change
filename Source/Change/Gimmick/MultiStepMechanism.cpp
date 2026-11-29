@@ -13,6 +13,8 @@ AMultiStepMechanism::AMultiStepMechanism()
 void AMultiStepMechanism::BeginPlay()
 {
 	Super::BeginPlay();
+
+	TotalSteps = 0;
 }
 
 // 活性化するイベントを受け取た時のコールバック
@@ -25,6 +27,7 @@ void AMultiStepMechanism::OnActivateEvent(const FString& Message)
 
 	TotalSteps++;
 
+	UE_LOG(LogTemp, Warning, TEXT("TotelSteps = %s"), *FString::FromInt(TotalSteps));
 	if (TotalSteps >= RequiredSteps)
 	{
 		ActiveMechanism();

@@ -47,9 +47,9 @@ private:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
 	UInputAction* IA_TransformRabbit;
 
-	// 熊に変形のするIA
+	// 象に変形のするIA
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
-	UInputAction* IA_TransformBear;
+	UInputAction* IA_TransformElephant;
 
 	// 変身を解除のするIA
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
@@ -59,7 +59,7 @@ private:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
 	UInputAction* IA_UseAbility;
 
-	// ダッシュ使用のIA
+	// 能力使用のIA
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
 	UInputAction* IA_UseDash;
 
@@ -80,13 +80,13 @@ private:
 	UFUNCTION()
 	void OnIA_TransformBoar();
 
+	// 象に変身するボタンが押されたら呼び出される関数
+	UFUNCTION()
+	void OnIA_TransformElephant();
+
 	// 兎に変身するボタンが押されたら呼び出される関数
 	UFUNCTION()
 	void OnIA_TransformRabbit();
-
-	// 熊に変身するボタンが押されたら呼び出される関数
-	UFUNCTION()
-	void OnIA_TransformBear();
 
 	// 変身を解除するボタンが押されたら呼び出される関数
 	UFUNCTION()
@@ -96,7 +96,7 @@ private:
 	UFUNCTION()
 	void OnIA_UseAbility();
 
-	// ダッシュ使用ボタンが押されたら呼び出される関数
+	// 能力使用ボタンが押されたら呼び出される関数
 	UFUNCTION()
 	void OnIA_UseDash();
 

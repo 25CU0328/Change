@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "Waterway.h"
@@ -6,6 +6,7 @@
 
 // Sets default values
 AWaterway::AWaterway()
+	:bPlayerAbility(false)
 {
 	// ルートに置くベースオブジェクト生成
 	pBase = CreateDefaultSubobject<USceneComponent>(TEXT("SceneComp"));
@@ -30,7 +31,7 @@ bool AWaterway::IsAnimalcheck(ETransformState etrasnformstate)
 {
 	bool check = false;
 	// 合っているならtrueにする
-	if (etrasnformstate == ETransformState::Boar)
+	if (etrasnformstate == ETransformState::Elephant)
 	{
 		check = true;
 	}
@@ -39,6 +40,4 @@ bool AWaterway::IsAnimalcheck(ETransformState etrasnformstate)
 
 // ギミックの能力
 void AWaterway::Gimmick()
-{
-
-}
+{}

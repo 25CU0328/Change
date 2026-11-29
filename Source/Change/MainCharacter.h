@@ -10,7 +10,8 @@
 #include "EPlayerDirection.h"		// プレイヤーの向き
 #include "ETransformState.h"		// 変身時の状態
 #include "Gimmick/GimmickBase.h"
-#include "Change/Player/CharacterFormDataComponent.h"
+
+#include "Change/Data/AnimalFormData.h"
 #include "MainCharacter.generated.h"
 
 // アニメション関連クラス
@@ -33,7 +34,7 @@ protected:
 	// ゲーム開始時の処理
 	virtual void BeginPlay() override;
 
-public:	
+public:
 	// 毎フレーム呼ばれる処理
 	virtual void Tick(float DeltaTime) override;
 
@@ -52,7 +53,7 @@ public:
 	void UpdateTransformRabbit();
 
 	// 熊に変身したときの処理
-	void UpdateTransformBear();
+	void UpdateTransformElephant();
 
 	// 変身状態を解除するときの処理
 	void UpdateTransformCancel();
@@ -66,6 +67,12 @@ public:
 	// 兎のアビリティ使用時の処理
 	void UpdateRabbitUbility();
 
+	// 象のアビリティ使用の処理
+	void UpdateElephantUbility(float Deltatime);
+
+	// 潜水時の処理
+	void Diving();
+
 	// ジャンプ処理
 	void UpdateJump(float Deltatime);
 
@@ -74,6 +81,9 @@ public:
 
 	// ダッシュ中の処理
 	void UpdateDash(float Deltatime);
+
+	// ダッシュ中の処理
+	void UpdatePath(const FVector2f& MovementVector);
 
 	// 突撃中の処理
 	void UpdateCharge();
@@ -84,7 +94,7 @@ public:
 	// アニメションをコントロールするコンポネント
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Animation")
 	TObjectPtr<UPaperZDAnimationComponent> AnimationComponent;
-	
+
 	// 変身データを管理するデータテーブル
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Data")
 	TObjectPtr<UDataTable> AnimalFormDataTable;
@@ -102,11 +112,6 @@ public:
 private:
 	// 移動処理を行うためのコンポーネント
 	TObjectPtr<UCharacterMovementComponent> MovementComponent;
-
-	// 変身データを管理するコンポネント
-	TObjectPtr<UCharacterFormDataComponent> CharacterFormDataComponent;
-
-
 	UPROPERTY()
 	AGimmickBase* m_pLiftObject;					//持ち上げているオブジェクト情報
 	UPROPERTY()
@@ -130,14 +135,22 @@ public:
 
 	bool GetIsUesAbility() { return m_bUesingAbility; }
 
-	void SetMove(bool _floa) { 
+	void SetMove(bool _floa) {
 		_floa = StopMove;
 		UE_LOG(LogTemp, Warning, TEXT("Stop"));
 	}
 	bool GetMove() { return StopMove; }
 
+	// 突撃中の処理
+	bool GetbChargeing() { return bDashing; }
+
+	// 荒地に入ってるか？
+	void SetintoOvergrownPath(bool intoOvergrownPath)
+	{
+		bintovergrownPath = intoOvergrownPath;
+	}
 private:
-	
+
 	// プレイヤー状態を更新する
 	void UpdatePlayerState();
 
@@ -149,6 +162,7 @@ private:
 	// アビリティを使用時のレイキャスト処理
 	// void UpdateUesAbilityLine();
 
+	// プレイヤーの向きに対応する方向ベクトルを取得する
 	FVector GetForwardVector(EPlayerDirection _playerdirection);
 
 	// ルームリセット時呼び出されるメソッド
@@ -164,6 +178,9 @@ private:
 
 	// 移動制限
 	FVector MovementConstraint;
+
+	// 現在の変身状態のデータ
+	FAnimalFormData CurrentFormData;
 
 	FVector ForwardVector;
 	FVector m_posBeforeJump;
@@ -185,8 +202,9 @@ private:
 	bool bChargeing;		// 突撃中か？
 	UPROPERTY()
 	float ChargeThreshold;	// 突撃に入る閾値
+	bool bintovergrownPath;	// 荒地に入ってるか？
 
 	// 象関連
-	
-
+	bool bDive;			// 潜り中か？
+	bool bDiving;
 };

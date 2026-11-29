@@ -52,6 +52,9 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Room")
 	TObjectPtr<UPaperTileMapComponent> Tilemap;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Room")
+	TObjectPtr<AActor> TilemapActor;
+
 	// デフォルトのリスポーンポイント
 	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Reset")
 	TObjectPtr<AActor> RespawnPointDummy;

@@ -1,6 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "GimmickBase.h"
@@ -10,7 +8,7 @@
 class UBoxComponent;
 
 /**
- * 
+ *
  */
 UCLASS()
 class CHANGE_API AWaterway : public AGimmickBase
@@ -31,6 +29,10 @@ public:
 private:
 	// ギミックの能力
 	void Gimmick()override;
+
+private:
+	// プレイヤーが使用中か？
+	bool bPlayerAbility;
 
 protected:
 	// 接触用のコリジョン

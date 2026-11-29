@@ -8,4 +8,5 @@ enum class ETransformState : uint8
 	Boar,
 	Bear,
 	Rabbit,
+	Elephant,
 };

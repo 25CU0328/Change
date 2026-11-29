@@ -36,8 +36,8 @@ void ARoomBase::BeginPlay()
 			);
 		}
 	}
-
-	Tilemap = GetComponentByClass<UPaperTileMapComponent>();
+	Tilemap = TilemapActor->GetComponentByClass<UPaperTileMapComponent>();
+	//Tilemap = GetComponentByClass<UPaperTileMapComponent>();
 
 	bIsInitialized = true;
 

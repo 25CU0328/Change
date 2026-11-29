@@ -13,7 +13,7 @@
 #include "PaperZDAnimationComponent.h"
 #include "PaperZDAnimInstance.h"
 
-#include "Change/Data/AnimalFormData.h"
+
 
 // UCharacterMovementComponent を使うためのヘッダー
 #include "GameFramework/CharacterMovementComponent.h" 
@@ -44,6 +44,9 @@ AMainCharacter::AMainCharacter()
 	, CurrentSpeed(0.f)
 	, bChargeing(false)
 	, ChargeThreshold(70.f)
+	, bintovergrownPath(false)
+	, bDive(false)
+	, bDiving(false)
 {
 	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
@@ -51,8 +54,7 @@ AMainCharacter::AMainCharacter()
 
 // デストラクター
 AMainCharacter::~AMainCharacter()
-{
-}
+{}
 
 // ゲーム開始時の処理
 void AMainCharacter::BeginPlay()
@@ -72,9 +74,6 @@ void AMainCharacter::BeginPlay()
 
 	// アニメーションコンポネントを取得する
 	AnimationComponent = FindComponentByClass<UPaperZDAnimationComponent>();
-
-	// 変身データを管理するコンポネントを取得する
-	CharacterFormDataComponent = FindComponentByClass<UCharacterFormDataComponent>();
 
 	SpriteComponent = FindComponentByClass<UPaperSpriteComponent>();
 
@@ -106,6 +105,7 @@ void AMainCharacter::Tick(float DeltaTime)
 	// 突撃中の更新
 	UpdateCharge();
 
+	UpdateElephantUbility(DeltaTime);
 }
 
 // Called to bind functionality to input
@@ -142,7 +142,7 @@ void AMainCharacter::UpdateMovement(const FVector2f& MovementVector)
 			if ((MovementVector.X != MovementConstraint.X ||
 				MovementVector.Y != MovementConstraint.Y) &&
 				MovementConstraint != FVector::ZeroVector
-			)
+				)
 			{
 
 				UE_LOG(
@@ -156,7 +156,7 @@ void AMainCharacter::UpdateMovement(const FVector2f& MovementVector)
 				);
 				return;
 			}
-				
+
 		}
 
 
@@ -176,7 +176,7 @@ void AMainCharacter::UpdateMovement(const FVector2f& MovementVector)
 			if (m_bUesingAbility)
 			{
 				if ((MovementVector.X != MovementConstraint.X ||
-					MovementVector.Y != MovementConstraint.Y ) &&
+					MovementVector.Y != MovementConstraint.Y) &&
 					MovementConstraint != FVector::ZeroVector
 					)
 				{
@@ -283,7 +283,7 @@ void AMainCharacter::ApplyCharacterFormData()
 			static_cast<int64>(TransformState)
 		)
 	);
-	if(TargetRowName.IsNone())
+	if (TargetRowName.IsNone())
 	{
 		UE_LOG(LogTemp, Error, TEXT("Invalid TransformState!"));
 		return;
@@ -300,12 +300,16 @@ void AMainCharacter::ApplyCharacterFormData()
 		return;
 	}
 
-	// アニメーションインスタンスを設定する
-	AnimationComponent->SetAnimInstanceClass(Data->AnimationInstance);
+	CurrentFormData = *Data;
 
-	MovementComponent->MaxWalkSpeed = Data->WalkMaxSpeed;
-	MovementComponent->BrakingDecelerationWalking = Data->Deceleration;
-	MovementComponent->MaxAcceleration = Data->Acceleration;
+	// アニメーションインスタンスを設定する
+	AnimationComponent->SetAnimInstanceClass(
+		CurrentFormData.AnimationInstance
+	);
+
+	MovementComponent->MaxWalkSpeed = CurrentFormData.WalkMaxSpeed;
+	MovementComponent->BrakingDecelerationWalking = CurrentFormData.Deceleration;
+	MovementComponent->MaxAcceleration = CurrentFormData.Acceleration;
 }
 
 // 猪に変身したときの処理
@@ -333,12 +337,12 @@ void AMainCharacter::UpdateTransformRabbit()
 }
 
 // 熊に変身したときの処理
-void AMainCharacter::UpdateTransformBear()
+void AMainCharacter::UpdateTransformElephant()
 {
 	if (m_bJumping || bIsPushingStone)
 		return;
 
-	TransformState = ETransformState::Bear;
+	TransformState = ETransformState::Elephant;
 
 	// 変身後のデータを適用する
 	ApplyCharacterFormData();
@@ -363,7 +367,10 @@ void AMainCharacter::UpdateUseAbility()
 	{
 		UpdateRabbitUbility();
 	}
-	else if (TransformState == ETransformState::Boar)
+	else if (
+		TransformState == ETransformState::Boar
+		|| TransformState == ETransformState::Elephant
+	)
 	{
 		UseAbilityCheck();
 	}
@@ -506,6 +513,40 @@ void AMainCharacter::UpdateRabbitUbility()
 	Alpha = 0.f;
 }
 
+// 象のアビリティ使用時の処理
+void AMainCharacter::UpdateElephantUbility(float Deltatime)
+{
+	if (!bDive)return;
+	UE_LOG(LogTemp, Warning, TEXT("ElephantUbility"));
+	ForwardVector = GetForwardVector(PlayerDirection);
+	Alpha += Deltatime;
+
+	float T = FMath::Clamp(Alpha, 0.0f, 1.0f);
+
+	FVector NewLoaction = FMath::Lerp(Start_Jump, End_Jump, T);
+
+	if (T == 1.f)
+	{
+		Alpha = 0.f;
+		bDive = false;
+		if (!bDiving)bDiving = true;
+		else bDiving = false;
+	}
+	SetActorLocation(NewLoaction);
+}
+
+// 潜水時の処理
+void AMainCharacter::Diving()
+{
+	// 現在位置を指定
+	Start_Jump = GetActorLocation();
+	// 現在位置とスプライトサイズと方向ベクトルを計算し着地点を計算
+	End_Jump = GetActorLocation() + 80.f * ForwardVector;
+
+	bDive = true;
+}
+
+// プレイヤーの向きに対応する方向ベクトルを取得する
 FVector AMainCharacter::GetForwardVector(EPlayerDirection _playerdirection)
 {
 	FVector vector(0, 0, 0);
@@ -565,15 +606,16 @@ void AMainCharacter::UpdateUseDash()
 	if (!bDashing)
 	{
 		// データを取得する
-		auto Data = CharacterFormDataComponent->GetData(TransformState);
 		UE_LOG(LogTemp, Warning, TEXT("DashMaxSpeed"));
-		MovementComponent->MaxFlySpeed = Data.DashMaxSpeed;
-		MaxSpeed = Data.DashMaxSpeed;
+		MovementComponent->MaxWalkSpeed = CurrentFormData.DashMaxSpeed;
+		MaxSpeed = CurrentFormData.DashMaxSpeed;
 	}
-	
 
 	// イノシシなのか判定
-	if (TransformState == ETransformState::Boar){ bDashing = true; }
+	if (TransformState == ETransformState::Boar) 
+	{ 
+		bDashing = true; 
+	}
 }
 
 // ダッシュ中の処理
@@ -590,7 +632,7 @@ void AMainCharacter::UpdateDash(float Deltatime)
 		{
 			DashGauge = (CurrentSpeed / MaxSpeed) * 100.f;
 			//UE_LOG(LogTemp, Warning, TEXT("Floatの値: %f"), DashGauge);
-			
+
 		}
 		// 50%を超えたら突撃中にする
 		if (DashGauge > ChargeThreshold)
@@ -607,9 +649,8 @@ void AMainCharacter::UpdateDash(float Deltatime)
 		MaxSpeed = 0.f;
 		DashGauge = 0.f;
 		bChargeing = false;
-		// データを取得する
-		auto Data = CharacterFormDataComponent->GetData(TransformState);
-		MovementComponent->MaxFlySpeed = Data.WalkMaxSpeed;
+		
+		MovementComponent->MaxWalkSpeed = CurrentFormData.WalkMaxSpeed;
 	}
 }
 
