@@ -6,9 +6,8 @@
 #include "GameFramework/Actor.h"
 #include "Engine/EngineTypes.h"
 
-#include "RoomStart.h"
-#include "RoomGoal.h"
 #include "PaperTileMapComponent.h"
+#include "PaperTileMapActor.h"
 
 #include "RoomBase.generated.h"
 
@@ -24,17 +23,23 @@ public:
 	// コンストラクタ
 	ARoomBase();
 
-protected:
 	// ゲーム開始時の処理
 	virtual void BeginPlay() override;
 
+	// リスポーンポイントを設定する
+	void SetRespawnPoint(const FVector& Location);
+
+	// ルームをリセットされた時呼び出される関数
+	void ResetRoom();
+protected:
 	// ゲーム終了時処理
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
-public:
 
-	// 出発点を取得する
-	FVector GetStartLocation();
+	// プレイヤーがリスポーンしたときに呼ばれる関数
+	void OnPlayerRespawn(const FString& Message);
+
 	
+public:
 	// タイルマップのバウンディングを取得する
 	FBox GetTilemapBounds() const;
 
@@ -44,14 +49,22 @@ protected:
 	TObjectPtr<ARoomManager> RoomManager;
 
 	// ルームのタイルマップ
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Room")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Room")
 	TObjectPtr<UPaperTileMapComponent> Tilemap;
 
-	// ルームの出発点
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Anchor", meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<UChildActorComponent> StartPointComponent;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Room")
+	TObjectPtr<AActor> TilemapActor;
 
-	// ルームの終点
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Anchor", meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<UChildActorComponent> GoalPointComponent;
+	// デフォルトのリスポーンポイント
+	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Reset")
+	TObjectPtr<AActor> RespawnPointDummy;
+
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Reset")
+	TMap<TObjectPtr<UChildActorComponent>, FVector> ChildInitPositions;
+	// プレイヤーのリスポーンポイント
+	FVector PlayerRespawnPoint;
+
+	// 初期化済みかどうかを示すフラグ
+	bool bIsInitialized = false;
 };

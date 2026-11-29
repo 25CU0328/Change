@@ -4,24 +4,54 @@
 #include "RoomManager.h"
 #include "Change/MainCharacter.h"
 #include "Components/ChildActorComponent.h"
+#include "Kismet/GameplayStatics.h"
 
-
+#include "Change/Event/GameEventSubsystem.h"
 // コンストラクタ
 ARoomBase::ARoomBase()
 {
-	StartPointComponent = CreateDefaultSubobject<UChildActorComponent>(TEXT("StartPointComponent"));
-	StartPointComponent->SetupAttachment(GetRootComponent());
-
-	GoalPointComponent = CreateDefaultSubobject<UChildActorComponent>(TEXT("GoalPointComponent"));
-	GoalPointComponent->SetupAttachment(GetRootComponent());
 }
 
 // ゲーム開始時の処理
 void ARoomBase::BeginPlay()
 {
+	if (bIsInitialized)
+		return;
+
 	Super::BeginPlay();
 
-	Tilemap = GetComponentByClass<UPaperTileMapComponent>();
+	TArray<UChildActorComponent*> AttachedChildActors;
+	GetComponents<UChildActorComponent>(AttachedChildActors);
+
+	for (UChildActorComponent* ChildComponent : AttachedChildActors)
+	{
+		AActor* ChildActor = ChildComponent->GetChildActor();
+
+		if (ChildActor)
+		{
+			FVector Location = ChildActor->GetActorLocation();
+			ChildInitPositions.Add(
+				ChildComponent,
+				ChildComponent->GetChildActor()->GetActorLocation()
+			);
+		}
+	}
+	Tilemap = TilemapActor->GetComponentByClass<UPaperTileMapComponent>();
+	//Tilemap = GetComponentByClass<UPaperTileMapComponent>();
+
+	bIsInitialized = true;
+
+	if (RespawnPointDummy) {
+		PlayerRespawnPoint = RespawnPointDummy->GetActorLocation();
+	}
+
+	// イベントコールバックのバインド
+	auto EventManager = GetGameInstance()->GetSubsystem<UGameEventSubsystem>();
+	EventManager->Register(
+		EGameEvent::PlayerRespawn, 
+		this, 
+		&ARoomBase::OnPlayerRespawn
+	);
 }
 
 // ゲーム終了時処理
@@ -30,10 +60,55 @@ void ARoomBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
-// ルームマネージャーの設定
-FVector ARoomBase::GetStartLocation()
+// プレイヤーがリスポーンしたときに呼ばれる関数
+void ARoomBase::OnPlayerRespawn(const FString& Message)
 {
-	return StartPointComponent->GetComponentLocation();
+	// プレイヤーを
+	AActor* PlayerActor = GetWorld()->GetFirstPlayerController()->GetPawn();
+
+	PlayerActor->SetActorLocation(PlayerRespawnPoint);
+}
+
+// ルームをリセットされた時呼び出される関数
+void ARoomBase::ResetRoom()
+{
+	UE_LOG(LogTemp, Warning, TEXT("ResetRoom called for %s"), *GetName());
+	// 子アクターの位置を初期位置にリセット
+	for (const auto& Pair : ChildInitPositions)
+	{
+		UChildActorComponent* ChildComponent = Pair.Key;
+
+		if (!IsValid(ChildComponent))
+		{
+			continue;
+		}
+
+		AActor* ChildActor = ChildComponent->GetChildActor();
+		UE_LOG(LogTemp, Warning, TEXT("ChildActor %s is Reset"), *ChildActor->GetName());
+		if (!IsValid(ChildActor))
+		{
+			continue;
+		}
+
+		const FVector& InitialPosition = Pair.Value;
+
+		UE_LOG(
+			LogTemp,
+			Warning,
+			TEXT("ResetActor Position %s"),
+			*ChildActor->GetName()
+		);
+
+		ChildActor->SetActorLocation(InitialPosition);
+	}
+
+	OnPlayerRespawn("");
+}
+
+// リスポーンポイントを設定する
+void ARoomBase::SetRespawnPoint(const FVector& Location)
+{
+	PlayerRespawnPoint = Location;
 }
 
 // タイルマップのバウンディングを取得する

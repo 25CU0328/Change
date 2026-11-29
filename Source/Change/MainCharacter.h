@@ -9,7 +9,9 @@
 #include "EPlayerState.h"			// プレイヤーの状態
 #include "EPlayerDirection.h"		// プレイヤーの向き
 #include "ETransformState.h"		// 変身時の状態
-#include "Change/Player/CharacterFormDataComponent.h"
+#include "Gimmick/GimmickBase.h"
+
+#include "Change/Data/AnimalFormData.h"
 #include "MainCharacter.generated.h"
 
 // アニメション関連クラス
@@ -32,7 +34,7 @@ protected:
 	// ゲーム開始時の処理
 	virtual void BeginPlay() override;
 
-public:	
+public:
 	// 毎フレーム呼ばれる処理
 	virtual void Tick(float DeltaTime) override;
 
@@ -41,25 +43,50 @@ public:
 	// プレイヤーの移動処理
 	void UpdateMovement(const FVector2f& MovementVector);
 
+	// プレイヤーの向きを更新する
+	void UpdateDirection(const FVector2f& MovementVector);
+
 	// 猪に変身したときの処理
 	void UpdateTransformBoar();
 
 	// 兎に変身したときの処理
 	void UpdateTransformRabbit();
 
+	// 熊に変身したときの処理
+	void UpdateTransformElephant();
+
 	// 変身状態を解除するときの処理
 	void UpdateTransformCancel();
 
+	// 能力を使用時の処理
 	void UpdateUseAbility();
 
-	// プレイヤーの向きを更新する
-	void UpdateDirection(const FVector2f& MovementVector);
+	// 能力が使用できるかチェック
+	bool UseAbilityCheck();
 
 	// 兎のアビリティ使用時の処理
 	void UpdateRabbitUbility();
 
-	//ジャンプ処理
+	// 象のアビリティ使用の処理
+	void UpdateElephantUbility(float Deltatime);
+
+	// 潜水時の処理
+	void Diving();
+
+	// ジャンプ処理
 	void UpdateJump(float Deltatime);
+
+	// ダッシュ使用時の処理
+	void UpdateUseDash();
+
+	// ダッシュ中の処理
+	void UpdateDash(float Deltatime);
+
+	// ダッシュ中の処理
+	void UpdatePath(const FVector2f& MovementVector);
+
+	// 突撃中の処理
+	void UpdateCharge();
 
 	FVector Jump(FVector p1, FVector p2, FVector p3, float t);
 
@@ -68,18 +95,9 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Animation")
 	TObjectPtr<UPaperZDAnimationComponent> AnimationComponent;
 
-	// 人類のアニメションインスタンス
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Animation")
-	TSubclassOf<UPaperZDAnimInstance> AS_Human;
-
-	// 猪のアニメションインスタンス
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Animation")
-	TSubclassOf<UPaperZDAnimInstance> AS_Boar;
-
-	// 兎のアニメションインスタンス
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Animation")
-	TSubclassOf<UPaperZDAnimInstance> AS_Ribbit;
-
+	// 変身データを管理するデータテーブル
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Data")
+	TObjectPtr<UDataTable> AnimalFormDataTable;
 
 	// プレイヤーの状態
 	UPROPERTY(BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
@@ -94,15 +112,12 @@ public:
 private:
 	// 移動処理を行うためのコンポーネント
 	TObjectPtr<UCharacterMovementComponent> MovementComponent;
-
-	// 変身データを管理するコンポネント
-	TObjectPtr<UCharacterFormDataComponent> CharacterFormDataComponent;
-
 	UPROPERTY()
-	AActor* m_pLiftObject;					//持ち上げているオブジェクト情報
+	AGimmickBase* m_pLiftObject;					//持ち上げているオブジェクト情報
 	UPROPERTY()
 	float Alpha;
-
+	UPROPERTY(EditAnywhere, Category = "Jump")
+	float JumpDistance = 100.f;
 public:
 	// 現在の変身状態を返す
 	ETransformState GetTransformState() { return TransformState; }
@@ -120,13 +135,22 @@ public:
 
 	bool GetIsUesAbility() { return m_bUesingAbility; }
 
-	void SetMove(bool _floa) { 
+	void SetMove(bool _floa) {
 		_floa = StopMove;
 		UE_LOG(LogTemp, Warning, TEXT("Stop"));
 	}
 	bool GetMove() { return StopMove; }
+
+	// 突撃中の処理
+	bool GetbChargeing() { return bDashing; }
+
+	// 荒地に入ってるか？
+	void SetintoOvergrownPath(bool intoOvergrownPath)
+	{
+		bintovergrownPath = intoOvergrownPath;
+	}
 private:
-	
+
 	// プレイヤー状態を更新する
 	void UpdatePlayerState();
 
@@ -136,12 +160,10 @@ private:
 	// 変身データを適用する
 	void ApplyCharacterFormData();
 	// アビリティを使用時のレイキャスト処理
-	void UpdateUesAbilityLine();
+	// void UpdateUesAbilityLine();
 
-	
-
-
-	FVector SetForwardVector(EPlayerDirection _playerdirection);
+	// プレイヤーの向きに対応する方向ベクトルを取得する
+	FVector GetForwardVector(EPlayerDirection _playerdirection);
 
 	// ルームリセット時呼び出されるメソッド
 	void OnRoomReset(const FString& Message);
@@ -157,6 +179,9 @@ private:
 	// 移動制限
 	FVector MovementConstraint;
 
+	// 現在の変身状態のデータ
+	FAnimalFormData CurrentFormData;
+
 	FVector ForwardVector;
 	FVector m_posBeforeJump;
 	float m_jumpTime;
@@ -165,4 +190,21 @@ private:
 	FVector Start_Jump;
 	FVector Controlpoint_Jump;
 	FVector End_Jump;
+
+private:
+	// 能力使用に関係する諸々
+	// 猪関連
+	float DashGauge;		// ダッシュゲージ
+	bool bDashing;			// ダッシュ中か？
+	float DashTime;			// ダッシュ時間
+	float CurrentSpeed;		// 現在の速度
+	float MaxSpeed;			// 最高速度
+	bool bChargeing;		// 突撃中か？
+	UPROPERTY()
+	float ChargeThreshold;	// 突撃に入る閾値
+	bool bintovergrownPath;	// 荒地に入ってるか？
+
+	// 象関連
+	bool bDive;			// 潜り中か？
+	bool bDiving;
 };

@@ -27,7 +27,7 @@ AStageCamera::AStageCamera()
     Camera->OrthoWidth = 300.0f;
 
     FadeInCounter = 0.0f;
-    FadeInDuration = 2.0f;
+    FadeInDuration = 1.0f;
 }
 
 // ゲーム開始時または生成された時の処理
@@ -62,148 +62,7 @@ void AStageCamera::BeginPlay()
         &AStageCamera::OnFadeInStart
     );
 
-    UpdateFadeIn(1.0f);
-}
-
-// ファローする対象を設定する
-void AStageCamera::SetFollowTarget(AActor* NewTarget)
-{
-    Target = NewTarget;
-}
-
-// ルームを設定する
-void AStageCamera::SetRoom(ARoomBase* NewRoom)
-{
-    CurrentRoom = NewRoom;
-}
-
-void AStageCamera::Tick(float DeltaTime)
-{
-    Super::Tick(DeltaTime);
-
-    UpdateCameraPosition(DeltaTime);
-
-    if (FadeInCounter > 0)
-    { 
-        FadeInCounter -= DeltaTime;
-
-        FadeInCounter = FMath::Clamp(FadeInCounter, 0.0f, FadeInDuration);
-
-        UpdateFadeIn(1.0f - (FadeInCounter / FadeInDuration));
-    
-        if (FadeInCounter == 0)
-        {
-            auto EventManager = GetGameInstance()->GetSubsystem<UGameEventSubsystem>();
-
-            EventManager->SendEvent(EGameEvent::FadeInEnd, "");
-        }
-    }
-}
-
-// カメラ位置の更新処理
-void AStageCamera::UpdateCameraPosition(float DeltaTime)
-{
-    if (!Target || !CurrentRoom)
-    {
-        return;
-    }
-
-    FVector DesiredLocation = Target->GetActorLocation();
-
-    FVector NewLocation = FMath::VInterpTo(
-        GetActorLocation(),
-        DesiredLocation,
-        DeltaTime,
-        FollowSpeed
-    );
-    NewLocation = GetClampedPosition(NewLocation);
-
-    SetActorLocation(NewLocation);
-}
-
-// クランプされたカメラ位置を取得する
-FVector AStageCamera::GetClampedPosition(const FVector& Location) const
-{
-    // 戻り値
-    FVector ReturnVector = Location;
-
-    if (!CurrentRoom || !Camera)
-    {
-        return ReturnVector;
-    }
-
-    // ルームのタイルマップのバウンド
-    const FBox Bounds = CurrentRoom->GetTilemapBounds();
-
-    if (!Bounds.IsValid)
-    {
-        return ReturnVector;
-    }
-
-    
-
-    // アスペクト比
-    float AspectRatio = 16.0f / 9.0f;
-
-    if (GEngine && GEngine->GameViewport)
-    {
-        FVector2D ViewportSize;
-
-        GEngine->GameViewport->GetViewportSize(ViewportSize);
-
-        if (ViewportSize.Y > 0.0f)
-        {
-            AspectRatio = ViewportSize.X / ViewportSize.Y;
-        }
-    }
-
-    // 可視範囲の広さの半分
-    float HalfViewportWidth = Camera->OrthoWidth * 0.5f;
-    // 可視範囲の高さの半分
-    float HalfViewporHeight = HalfViewportWidth / AspectRatio;
-
-
-    const float MinX = Bounds.Min.X;
-    const float MaxX = Bounds.Max.X;
-
-    const float MinZ = Bounds.Min.Z;
-    const float MaxZ = Bounds.Max.Z;
-
-    // X軸調整
-    if (MaxX - MinX <= HalfViewportWidth * 2.0f)
-    {
-        ReturnVector.X = (MinX + MaxX) * 0.5f;
-    }
-    else
-    {
-        ReturnVector.X = FMath::Clamp(
-            ReturnVector.X,
-            MinX + HalfViewportWidth,
-            MaxX - HalfViewportWidth
-        );
-    }
-
-    // Z軸調整
-    if (MaxZ - MinZ <= HalfViewporHeight * 2.0f)
-    {
-        ReturnVector.Z = (MinZ + MaxZ) * 0.5f;
-    }
-    else
-    {
-        ReturnVector.Z = FMath::Clamp(
-            ReturnVector.Z,
-            MinZ + HalfViewporHeight,
-            MaxZ - HalfViewporHeight
-        );
-    }
-
-    return ReturnVector;
-}
-
-// フェードイン効果の更新処理
-void AStageCamera::UpdateFadeIn(float Ratio)
-{
-    // 第一次呼叫時建立 MID，並加入此 Camera 的後處理 Blendables。
+    // マテリアル実体がないかのチェック
     if (!FadeInMID)
     {
         if (!FadeInMaterial)
@@ -225,6 +84,160 @@ void AStageCamera::UpdateFadeIn(float Ratio)
 
         Camera->AddOrUpdateBlendable(FadeInMID, 1.0f);
     }
+}
+
+// ファローする対象を設定する
+void AStageCamera::SetFollowTarget(AActor* NewTarget)
+{
+    Target = NewTarget;
+}
+
+// ルームを設定する
+void AStageCamera::SetRoom(ARoomBase* NewRoom)
+{
+    CurrentRoom = NewRoom;
+
+    // ルームのタイルマップのバウンド
+    const FBox Bounds = CurrentRoom->GetTilemapBounds();
+    float NewCameraAspect = 16.0f / 9.0f; // (Bounds.Max.X - Bounds.Min.X)/ (Bounds.Max.Y - Bounds.Min.Y);
+    UE_LOG(LogTemp, Warning, TEXT("StageCamera Aspect Ratio: %f"), NewCameraAspect);
+    UE_LOG(LogTemp, Warning, TEXT("StageCamera Bounds: (%f, %f), (%f, %f)"), Bounds.Max.X, Bounds.Max.Y, Bounds.Min.X, Bounds.Min.Y);
+    Camera->SetAspectRatio(NewCameraAspect);
+    Camera->SetOrthoWidth((Bounds.Max.X - Bounds.Min.X));
+
+    // 位置をタイルマップ中央に設定する
+    FVector NewLocation = FVector(
+        (Bounds.Max.X + Bounds.Min.X) / 2.0,
+        (Bounds.Max.Y + Bounds.Min.Y) / 2.0,
+        GetActorLocation().Z
+    );
+
+    SetActorLocation(NewLocation);
+
+    UE_LOG(LogTemp, Warning, TEXT("StageCamera SetRoom"));
+}
+
+void AStageCamera::Tick(float DeltaTime)
+{
+    Super::Tick(DeltaTime);
+
+    UpdateCameraPosition(DeltaTime);
+
+    UpdateFadeIn(0.0f);
+
+    if (FadeInCounter > 0)
+    {
+        FadeInCounter -= DeltaTime;
+
+        FadeInCounter = FMath::Clamp(FadeInCounter, 0.0f, FadeInDuration);
+
+        UpdateFadeIn(1.0f - (FadeInCounter / FadeInDuration));
+
+        if (FadeInCounter == 0)
+        {
+            auto EventManager = GetGameInstance()->GetSubsystem<UGameEventSubsystem>();
+
+            EventManager->SendEvent(EGameEvent::FadeInEnd, "");
+        }
+    }
+}
+
+// カメラ位置の更新処理
+void AStageCamera::UpdateCameraPosition(float DeltaTime)
+{
+    if (!Target || !CurrentRoom)
+    {
+		UE_LOG(LogTemp, Warning, TEXT("StageCamera: Target or CurrentRoom is not set."));
+        return;
+    }
+
+    /*FVector DesiredLocation = Target->GetActorLocation();
+
+    FVector NewLocation = FMath::VInterpTo(
+        GetActorLocation(),
+        DesiredLocation,
+        DeltaTime,
+        FollowSpeed
+    );
+    NewLocation = GetClampedPosition(NewLocation);
+
+    SetActorLocation(NewLocation);*/
+
+    SetActorLocation(GetClampedPosition(Target->GetActorLocation()));
+}
+
+// クランプされたカメラ位置を取得する
+FVector AStageCamera::GetClampedPosition(const FVector& Location) const
+{
+    // 戻り値
+    FVector ReturnVector = Location;
+
+    if (!CurrentRoom || !Camera)
+    {
+        return ReturnVector;
+    }
+
+    // ルームのタイルマップのバウンド
+    const FBox Bounds = CurrentRoom->GetTilemapBounds();
+
+    if (!Bounds.IsValid)
+    {
+        return ReturnVector;
+    }
+
+    // アスペクト比
+    float AspectRatio = 16.0f / 9.0f; // (Bounds.Max.X - Bounds.Min.X) / (Bounds.Max.Y - Bounds.Min.Y);
+
+    // 可視範囲の広さの半分
+    float HalfViewportWidth = Camera->OrthoWidth * 0.5f;
+    // 可視範囲の高さの半分
+    float HalfViewporHeight = HalfViewportWidth / AspectRatio;
+
+
+    const float MinX = Bounds.Min.X;
+    const float MaxX = Bounds.Max.X;
+
+    const float MinY = Bounds.Min.Y;
+    const float MaxY = Bounds.Max.Y;
+
+    // X軸調整
+    if (MaxX - MinX <= HalfViewportWidth * 2.0f)
+    {
+        ReturnVector.X = (MinX + MaxX) * 0.5f;
+    }
+    else
+    {
+        ReturnVector.X = FMath::Clamp(
+            ReturnVector.X,
+            MinX + HalfViewportWidth,
+            MaxX - HalfViewportWidth
+        );
+    }
+
+    // Y軸調整
+    if (MaxY - MinY <= HalfViewporHeight * 2.0f)
+    {
+        ReturnVector.Y = (MinY + MaxY) * 0.5f;
+    }
+    else
+    {
+        ReturnVector.Y = FMath::Clamp(
+            ReturnVector.Y,
+            MinY + HalfViewporHeight,
+            MaxY - HalfViewporHeight
+        );
+    }
+
+	// Z軸はそのまま
+	ReturnVector.Z = GetActorLocation().Z;
+
+    return ReturnVector;
+}
+
+// フェードイン効果の更新処理
+void AStageCamera::UpdateFadeIn(float Ratio)
+{
+   
 
     APlayerController* PlayerController =
         GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
@@ -240,54 +253,73 @@ void AStageCamera::UpdateFadeIn(float Ratio)
     }
 
     // プレイヤー位置をスクリーン空間に投影する
+    
+    int32 ViewportWidth = 0;
+    int32 ViewportHeight = 0;
+    APawn* PlayerPawn = PlayerController->GetPawn();
+    const FVector PlayerPos = PlayerPawn->GetActorLocation();
+    
     FVector2D ScreenPosition;
-    if (!PlayerController->ProjectWorldLocationToScreen(
-        Target->GetActorLocation(),
-        ScreenPosition)
-        )
+    const bool bProjected = PlayerController->ProjectWorldLocationToScreen(
+        PlayerPos,
+        ScreenPosition
+    );
+
+    if (!bProjected)
     {
-        UE_LOG(
-            LogTemp,
-            Warning,
-            TEXT("StageCamera: Failed to ProjectWorldLocationToScreen")
-        );
         return;
     }
 
-    int32 ViewportWidth = 0;
-    int32 ViewportHeight = 0;
-    PlayerController->GetViewportSize(ViewportWidth, ViewportHeight);
+    PlayerController->GetViewportSize(
+        ViewportWidth,
+        ViewportHeight
+    );
+    if (ViewportWidth <= 0 || ViewportHeight <= 0)
+    {
+        return;
+    }
 
-    // 正規化した座標に転換する
-    const float NormalizedScreenX = FMath::Clamp(
+    
+    const FVector2D PlayerUV(
         ScreenPosition.X / static_cast<float>(ViewportWidth),
-        0.0f,
-        1.0f
+        ScreenPosition.Y / static_cast<float>(ViewportHeight)
     );
 
-    const float NormalizedScreenY = FMath::Clamp(
-        ScreenPosition.Y / static_cast<float>(ViewportHeight),
-        0.0f,
-        1.0f
-    );
+    const float AspectRatio =
+        16.0f / 9.0f;
 
-    // マテリアルインスタンスのScreenUVを設定する
+	// 正投影カメラの幅を取得する
+    const float OrthoWidth = Camera->OrthoWidth;
+
     FadeInMID->SetVectorParameterValue(
-        TEXT("ScreenUV"),
-        FLinearColor(NormalizedScreenX, NormalizedScreenY, 0.0f, 0.0f)
+        TEXT("PlayerScreenPosition"),
+        FLinearColor(
+            PlayerUV.X,
+            PlayerUV.Y,
+            0.0f,
+            0.0f
+        )
     );
 
-    // マテリアルインスタンスのRatio()を設定する
+    // 
     FadeInMID->SetScalarParameterValue(
-        TEXT("Ratio"),
-        FMath::Clamp(Ratio, 0.0f, 1.0f)
+        TEXT("Gradient"),
+        Gradient
     );
 
-    // マテリアルインスタンスのAspect(アスペクト比)を設定する
     FadeInMID->SetScalarParameterValue(
-        TEXT("Aspect"),
-        static_cast<float>(ViewportWidth) / 
-        static_cast<float>(ViewportHeight)
+        TEXT("DisplayRange"),
+        DisplayRange
+    );
+
+    FadeInMID->SetScalarParameterValue(
+        TEXT("OrthoWidth"),
+        OrthoWidth
+    );
+
+    FadeInMID->SetScalarParameterValue(
+        TEXT("AspectRatio"),
+        AspectRatio
     );
 }
 
