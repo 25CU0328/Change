@@ -1,0 +1,128 @@
+﻿// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "DarkZone.h"
+
+// Sets default values
+ADarkZone::ADarkZone()
+{
+ 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	PrimaryActorTick.bCanEverTick = true;
+
+	RootSceneComponent = CreateDefaultSubobject<USceneComponent>(
+		TEXT("RootSceneComponent")
+	);
+	SetRootComponent(RootSceneComponent);
+
+	// ボックスコライダーの作成
+	BoxComponent = CreateDefaultSubobject<UBoxComponent>(
+		TEXT("BoxComponent")
+	);
+	BoxComponent->SetupAttachment(RootSceneComponent);
+
+	// スプライトコンポーネントの作成
+	SpriteComponent = CreateDefaultSubobject<UPaperSpriteComponent>(
+		TEXT("SpriteComponent")
+	);
+	SpriteComponent->SetupAttachment(RootSceneComponent);
+	
+}
+
+// Called when the game starts or when spawned
+void ADarkZone::BeginPlay()
+{
+	Super::BeginPlay();
+	// スプライトコンポーネントの衝突設定
+	SpriteComponent->SetCollisionEnabled(
+		ECollisionEnabled::NoCollision
+	);
+
+	// ボックスコライダーの衝突設定
+	BoxComponent->SetCollisionEnabled(
+		ECollisionEnabled::QueryOnly
+	);
+	BoxComponent->OnComponentBeginOverlap.AddDynamic(
+		this,
+		&ADarkZone::OnOverlapBegin
+	);
+	BoxComponent->OnComponentEndOverlap.AddDynamic(
+		this,
+		&ADarkZone::OnOverlapEnd
+	);
+
+	// マスクマテリアルのインスタンスを作成する
+	MaskMaterialInstance = UMaterialInstanceDynamic::Create(
+		MaskMaterial,
+		this
+	);
+
+	SpriteComponent->SetMaterial(
+		0,
+		MaskMaterialInstance
+	);
+}
+
+// 毎フレーム呼ばれる処理
+void ADarkZone::Tick(float DeltaTime)
+{
+	if (MainCharacter)
+	{
+		UE_LOG(
+			LogTemp,
+			Warning,
+			TEXT("PlayerLocation: %s"),
+			*MainCharacter->GetActorLocation().ToString()
+		);
+		MaskMaterialInstance->SetVectorParameterValue(
+			TEXT("PlayerLocation"),
+			FVector4(
+				MainCharacter->GetActorLocation().X,
+				MainCharacter->GetActorLocation().Y,
+				MainCharacter->GetActorLocation().Z,
+				1.0f
+			)
+		);
+	}
+}
+
+// 接触し始めた時に呼ばれるイベント関数
+UFUNCTION()
+void ADarkZone::OnOverlapBegin(
+	UPrimitiveComponent* OverlappedComp,
+	AActor* OtherActor,
+	UPrimitiveComponent* OtherComp,
+	int32 OtherBodyIndex,
+	bool bFromSweep,
+	const FHitResult& SweepResult
+)
+{
+	if (!OtherActor->ActorHasTag(TEXT("Player")))
+	{
+		return;
+	}
+
+	MainCharacter = Cast<AMainCharacter>(OtherActor);
+
+	MaskMaterialInstance->SetScalarParameterValue(
+		TEXT("DisplayRange"),
+		DisplayRange
+	);
+
+}
+
+// 離れ始めた時に呼ばれるイベント関数
+UFUNCTION()
+void ADarkZone::OnOverlapEnd(
+	UPrimitiveComponent* OverlappedComp,
+	AActor* OtherActor,
+	UPrimitiveComponent* OtherComp,
+	int32 OtherBodyIndex
+)
+{
+	if (!OtherActor->ActorHasTag(TEXT("Player")))
+	{
+		return;
+	}
+
+	MainCharacter = nullptr;
+}
