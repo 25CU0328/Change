@@ -70,6 +70,9 @@ public:
 	// 象のアビリティ使用の処理
 	void UpdateElephantUbility(float Deltatime);
 
+	// 変身状態を設定する
+	void SetTransformState(ETransformState NewState);
+
 	// 潜水時の処理
 	void Diving();
 

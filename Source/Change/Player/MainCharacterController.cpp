@@ -108,7 +108,7 @@ void AMainCharacterController::SetupInputComponent()
 		);
 	}
 
-	// 兎に変身のIAが設定された場合
+	// 象に変身のIAが設定された場合
 	if (IA_TransformElephant)
 	{
 		// ボタンが押された瞬間 (Started)
@@ -117,6 +117,18 @@ void AMainCharacterController::SetupInputComponent()
 			ETriggerEvent::Started,
 			this,
 			&AMainCharacterController::OnIA_TransformElephant
+		);
+	}
+
+	// フクロウに変身のIAが設定された場合
+	if (IA_TransformOwl)
+	{
+		// ボタンが押された瞬間 (Started)
+		EnhancedInputComponent->BindAction(
+			IA_TransformOwl,
+			ETriggerEvent::Started,
+			this,
+			&AMainCharacterController::OnIA_TransformOwl
 		);
 	}
 
@@ -209,6 +221,18 @@ void AMainCharacterController::OnIA_TransformElephant()
 		return;
 
 	MainCharacter->UpdateTransformElephant();
+}
+
+// フクロウに変身するボタンが押されたら呼び出される関数
+void AMainCharacterController::OnIA_TransformOwl()
+{
+	// 入力を受け付けないと設定する場合、処理しない
+	if (!bEnableInput)
+		return;
+
+	UE_LOG(LogTemp, Warning, TEXT("Owl Transform"));
+
+	MainCharacter->SetTransformState(ETransformState::Owl);
 }
 
 // 変身を解除するボタンが押されたら呼び出される関数

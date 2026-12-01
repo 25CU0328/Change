@@ -301,7 +301,7 @@ void AMainCharacter::ApplyCharacterFormData()
 	}
 
 	CurrentFormData = *Data;
-
+	UE_LOG(LogTemp, Error, TEXT("CurrentFormData: %s"), *TargetRowName.ToString());
 	// アニメーションインスタンスを設定する
 	AnimationComponent->SetAnimInstanceClass(
 		CurrentFormData.AnimationInstance
@@ -310,6 +310,15 @@ void AMainCharacter::ApplyCharacterFormData()
 	MovementComponent->MaxWalkSpeed = CurrentFormData.WalkMaxSpeed;
 	MovementComponent->BrakingDecelerationWalking = CurrentFormData.Deceleration;
 	MovementComponent->MaxAcceleration = CurrentFormData.Acceleration;
+}
+
+// 変身状態を設定する
+void AMainCharacter::SetTransformState(ETransformState NewState)
+{
+	TransformState = NewState;
+	
+	// 変身後のデータを適用する
+	ApplyCharacterFormData();
 }
 
 // 猪に変身したときの処理
