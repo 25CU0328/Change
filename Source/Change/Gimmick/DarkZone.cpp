@@ -82,6 +82,25 @@ void ADarkZone::Tick(float DeltaTime)
 				1.0f
 			)
 		);
+
+		if (MainCharacter->GetTransformState() == ETransformState::Owl)
+		{
+			DisplayRange = 4.0f * 32.0f;
+
+			MaskMaterialInstance->SetScalarParameterValue(
+				TEXT("DisplayRange"),
+				DisplayRange
+			);
+		}
+		else
+		{
+			DisplayRange = 2.0f * 32.0f;
+
+			MaskMaterialInstance->SetScalarParameterValue(
+				TEXT("DisplayRange"),
+				DisplayRange
+			);
+		}
 	}
 }
 
@@ -103,11 +122,11 @@ void ADarkZone::OnOverlapBegin(
 
 	MainCharacter = Cast<AMainCharacter>(OtherActor);
 
+	// 効果を適応する
 	MaskMaterialInstance->SetScalarParameterValue(
-		TEXT("DisplayRange"),
-		DisplayRange
+		TEXT("IsApplyEffect"),
+		1.0f
 	);
-
 }
 
 // 離れ始めた時に呼ばれるイベント関数
@@ -123,6 +142,12 @@ void ADarkZone::OnOverlapEnd(
 	{
 		return;
 	}
+
+	// 効果を適応しない
+	MaskMaterialInstance->SetScalarParameterValue(
+		TEXT("IsApplyEffect"),
+		0.0f
+	);
 
 	MainCharacter = nullptr;
 }
