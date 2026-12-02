@@ -1,4 +1,4 @@
-ï»¿// Fill out your copyright notice in the Description page of Project Settings.
+// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "DarkZone.h"
@@ -14,13 +14,13 @@ ADarkZone::ADarkZone()
 	);
 	SetRootComponent(RootSceneComponent);
 
-	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®ä½œæˆ
+	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[‚Ìì¬
 	BoxComponent = CreateDefaultSubobject<UBoxComponent>(
 		TEXT("BoxComponent")
 	);
 	BoxComponent->SetupAttachment(RootSceneComponent);
 
-	// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®ä½œæˆ
+	// ƒXƒvƒ‰ƒCƒgƒRƒ“ƒ|[ƒlƒ“ƒg‚Ìì¬
 	SpriteComponent = CreateDefaultSubobject<UPaperSpriteComponent>(
 		TEXT("SpriteComponent")
 	);
@@ -32,12 +32,12 @@ ADarkZone::ADarkZone()
 void ADarkZone::BeginPlay()
 {
 	Super::BeginPlay();
-	// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®è¡çªè¨­å®š
+	// ƒXƒvƒ‰ƒCƒgƒRƒ“ƒ|[ƒlƒ“ƒg‚ÌÕ“Ëİ’è
 	SpriteComponent->SetCollisionEnabled(
 		ECollisionEnabled::NoCollision
 	);
 
-	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®è¡çªè¨­å®š
+	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[‚ÌÕ“Ëİ’è
 	BoxComponent->SetCollisionEnabled(
 		ECollisionEnabled::QueryOnly
 	);
@@ -50,7 +50,7 @@ void ADarkZone::BeginPlay()
 		&ADarkZone::OnOverlapEnd
 	);
 
-	// ãƒã‚¹ã‚¯ãƒãƒ†ãƒªã‚¢ãƒ«ã®ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’ä½œæˆã™ã‚‹
+	// ƒ}ƒXƒNƒ}ƒeƒŠƒAƒ‹‚ÌƒCƒ“ƒXƒ^ƒ“ƒX‚ğì¬‚·‚é
 	MaskMaterialInstance = UMaterialInstanceDynamic::Create(
 		MaskMaterial,
 		this
@@ -62,7 +62,7 @@ void ADarkZone::BeginPlay()
 	);
 }
 
-// æ¯ãƒ•ãƒ¬ãƒ¼ãƒ å‘¼ã°ã‚Œã‚‹å‡¦ç†
+// –ˆƒtƒŒ[ƒ€ŒÄ‚Î‚ê‚éˆ—
 void ADarkZone::Tick(float DeltaTime)
 {
 	if (MainCharacter)
@@ -85,26 +85,28 @@ void ADarkZone::Tick(float DeltaTime)
 
 		if (MainCharacter->GetTransformState() == ETransformState::Owl)
 		{
-			DisplayRange = 4.0f * 32.0f;
-
 			MaskMaterialInstance->SetScalarParameterValue(
 				TEXT("DisplayRange"),
-				DisplayRange
+				OwlDisplayRange * TileSize
 			);
 		}
 		else
 		{
-			DisplayRange = 2.0f * 32.0f;
-
 			MaskMaterialInstance->SetScalarParameterValue(
 				TEXT("DisplayRange"),
-				DisplayRange
+				NormalDisplayRange * TileSize
 			);
 		}
+
+		// ƒOƒ‰ƒf[ƒVƒ‡ƒ“‚Ì”ÍˆÍ‚ğİ’è‚·‚é
+		MaskMaterialInstance->SetScalarParameterValue(
+			TEXT("GradationRange"),
+			GradationRange * TileSize
+		);
 	}
 }
 
-// æ¥è§¦ã—å§‹ã‚ãŸæ™‚ã«å‘¼ã°ã‚Œã‚‹ã‚¤ãƒ™ãƒ³ãƒˆé–¢æ•°
+// ÚG‚µn‚ß‚½‚ÉŒÄ‚Î‚ê‚éƒCƒxƒ“ƒgŠÖ”
 UFUNCTION()
 void ADarkZone::OnOverlapBegin(
 	UPrimitiveComponent* OverlappedComp,
@@ -122,14 +124,14 @@ void ADarkZone::OnOverlapBegin(
 
 	MainCharacter = Cast<AMainCharacter>(OtherActor);
 
-	// åŠ¹æœã‚’é©å¿œã™ã‚‹
+	// Œø‰Ê‚ğ“K‰‚·‚é
 	MaskMaterialInstance->SetScalarParameterValue(
 		TEXT("IsApplyEffect"),
 		1.0f
 	);
 }
 
-// é›¢ã‚Œå§‹ã‚ãŸæ™‚ã«å‘¼ã°ã‚Œã‚‹ã‚¤ãƒ™ãƒ³ãƒˆé–¢æ•°
+// —£‚ên‚ß‚½‚ÉŒÄ‚Î‚ê‚éƒCƒxƒ“ƒgŠÖ”
 UFUNCTION()
 void ADarkZone::OnOverlapEnd(
 	UPrimitiveComponent* OverlappedComp,
@@ -143,7 +145,7 @@ void ADarkZone::OnOverlapEnd(
 		return;
 	}
 
-	// åŠ¹æœã‚’é©å¿œã—ãªã„
+	// Œø‰Ê‚ğ“K‰‚µ‚È‚¢
 	MaskMaterialInstance->SetScalarParameterValue(
 		TEXT("IsApplyEffect"),
 		0.0f
