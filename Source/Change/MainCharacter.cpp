@@ -301,7 +301,7 @@ void AMainCharacter::ApplyCharacterFormData()
 	}
 
 	CurrentFormData = *Data;
-	UE_LOG(LogTemp, Error, TEXT("CurrentFormData: %s"), *TargetRowName.ToString());
+	
 	// アニメーションインスタンスを設定する
 	AnimationComponent->SetAnimInstanceClass(
 		CurrentFormData.AnimationInstance
@@ -317,6 +317,8 @@ void AMainCharacter::SetTransformState(ETransformState NewState)
 {
 	TransformState = NewState;
 	
+	UE_LOG(LogTemp, Warning, TEXT("TransformState: %s"), *UEnum::GetValueAsString(TransformState));
+
 	// 変身後のデータを適用する
 	ApplyCharacterFormData();
 }

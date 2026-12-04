@@ -55,6 +55,10 @@ private:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
 	UInputAction* IA_TransformOwl;
 
+	// 狐に変形するのIA
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
+	UInputAction* IA_TransformFox;
+
 	// 変身を解除のするIA
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
 	UInputAction* IA_TransformCancel;
@@ -95,6 +99,10 @@ private:
 	// フクロウに変身するボタンが押されたら呼び出される関数
 	UFUNCTION()
 	void OnIA_TransformOwl();
+
+	// 狐に変身するボタンが押されたら呼び出される関数
+	UFUNCTION()
+	void OnIA_TransformFox();
 
 	// 変身を解除するボタンが押されたら呼び出される関数
 	UFUNCTION()

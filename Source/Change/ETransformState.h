@@ -10,4 +10,5 @@ enum class ETransformState : uint8
 	Rabbit,
 	Elephant,
 	Owl,
+	Fox,
 };

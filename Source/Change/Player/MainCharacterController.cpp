@@ -132,6 +132,18 @@ void AMainCharacterController::SetupInputComponent()
 		);
 	}
 
+	// 狐に変身のIAが設定された場合
+	if (IA_TransformFox)
+	{
+		// ボタンが押された瞬間 (Started)
+		EnhancedInputComponent->BindAction(
+			IA_TransformFox,
+			ETriggerEvent::Started,
+			this,
+			&AMainCharacterController::OnIA_TransformFox
+		);
+	}
+
 	// 変身の解除のIAが設定された場合
 	if (IA_TransformCancel)
 	{
@@ -230,9 +242,18 @@ void AMainCharacterController::OnIA_TransformOwl()
 	if (!bEnableInput)
 		return;
 
-	UE_LOG(LogTemp, Warning, TEXT("Owl Transform"));
-
 	MainCharacter->SetTransformState(ETransformState::Owl);
+}
+
+// 狐に変身するボタンが押されたら呼び出される関数
+UFUNCTION()
+void AMainCharacterController::OnIA_TransformFox()
+{
+	// 入力を受け付けないと設定する場合、処理しない
+	if (!bEnableInput)
+		return;
+
+	MainCharacter->SetTransformState(ETransformState::Fox);
 }
 
 // 変身を解除するボタンが押されたら呼び出される関数
