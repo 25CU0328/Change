@@ -2,20 +2,8 @@
 
 
 #include "Waterway.h"
-#include "Components/BoxComponent.h"
-
-// Sets default values
-AWaterway::AWaterway()
-	:bPlayerAbility(false)
-{
-	// ルートに置くベースオブジェクト生成
-	pBase = CreateDefaultSubobject<USceneComponent>(TEXT("SceneComp"));
-	RootComponent = pBase;
-
-	// コリジョン判定用ボックスコンポ―ネット生成
-	pBoxComp = CreateDefaultSubobject<UBoxComponent>(TEXT("CollisionComp"));
-	pBoxComp->SetupAttachment(RootComponent);
-}
+#include "Change/ETransformState.h"
+#include "Change/MainCharacter.h"
 
 // 毎フレームの更新処理
 void AWaterway::Tick(float DeltaTime)
@@ -26,18 +14,40 @@ void AWaterway::Tick(float DeltaTime)
 	}
 }
 
-// 対象の動物かどうかチェック
-bool AWaterway::IsAnimalcheck(ETransformState etrasnformstate)
+// 衝突開始時呼び出される
+void AWaterway::OnOverlapBegin(
+	UPrimitiveComponent* OverlappedComponent,
+	AActor* OtherActor,
+	UPrimitiveComponent* OtherComp,
+	int32 OtherBodyIndex,
+	bool bFromSweep,
+	const FHitResult& SweepResult
+)
 {
-	bool check = false;
-	// 合っているならtrueにする
-	if (etrasnformstate == ETransformState::Elephant)
+	if (!OtherActor)return;
+
+	if (OtherActor->ActorHasTag("Player"))
 	{
-		check = true;
+		pChara = Cast<AMainCharacter>(OtherActor);
+		if (pChara->GetTransformState() == ETransformState::Elephant)
+		{
+			pChara->SetDive(true);
+		}
 	}
-	return check;
+}
+
+// 衝突終了時呼び出される
+void AWaterway::OnOverlapEnd(
+	UPrimitiveComponent* OverlappedComponent,
+	AActor* OtherActor,
+	UPrimitiveComponent* OtherComp,
+	int32 OtherBodyIndex
+)
+{
+	if (!OtherActor)return;
 }
 
 // ギミックの能力
 void AWaterway::Gimmick()
-{}
+{
+}
