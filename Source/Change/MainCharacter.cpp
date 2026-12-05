@@ -13,7 +13,8 @@
 #include "PaperZDAnimationComponent.h"
 #include "PaperZDAnimInstance.h"
 
-
+// Boxコンポーネント
+#include "Components/BoxComponent.h"
 
 // UCharacterMovementComponent を使うためのヘッダー
 #include "GameFramework/CharacterMovementComponent.h" 
@@ -45,8 +46,12 @@ AMainCharacter::AMainCharacter()
 	, bChargeing(false)
 	, ChargeThreshold(70.f)
 	, bintovergrownPath(false)
+	, Movementvector(0.f, 0.f)
 	, bDive(false)
 	, bDiving(false)
+	, bDiveset(false)
+	, StartDive(0.f,0.f,0.f)
+	, EndDive(0.f, 0.f, 0.f)
 {
 	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
@@ -86,6 +91,8 @@ void AMainCharacter::BeginPlay()
 
 	// 各状態の初期化
 	InitPlayerStatus();
+
+	ApplyCharacterFormData();
 }
 
 // Called every frame
@@ -123,6 +130,12 @@ void AMainCharacter::UpdateMovement(const FVector2f& MovementVector)
 		UE_LOG(LogTemp, Error, TEXT("Cant Find MovementComponent!"));
 		return;
 	}
+	if (bintovergrownPath)
+	{
+		SetOvergrownPathvector(MovementVector);
+		return;
+	}
+
 
 	if (StopMove)
 	{
@@ -259,16 +272,22 @@ void AMainCharacter::InitPlayerStatus()
 // プレイヤー状態を更新する
 void AMainCharacter::UpdatePlayerState()
 {
-	// 移動中かどうかで状態を更新する
-	if (!FMath::IsNearlyZero(MovementComponent->Velocity.X) ||
-		!FMath::IsNearlyZero(MovementComponent->Velocity.Y)
-		)
-	{
-		CurrentPlayerState = EPlayerState::Move;
+	if (bDiving) {
+		CurrentPlayerState = EPlayerState::UseAbility;
 	}
 	else
 	{
-		CurrentPlayerState = EPlayerState::Idle;
+		// 移動中かどうかで状態を更新する
+		if (!FMath::IsNearlyZero(MovementComponent->Velocity.X) ||
+			!FMath::IsNearlyZero(MovementComponent->Velocity.Y)
+			)
+		{
+			CurrentPlayerState = EPlayerState::Move;
+		}
+		else
+		{
+			CurrentPlayerState = EPlayerState::Idle;
+		}
 	}
 }
 
@@ -326,7 +345,7 @@ void AMainCharacter::SetTransformState(ETransformState NewState)
 // 猪に変身したときの処理
 void AMainCharacter::UpdateTransformBoar()
 {
-	if (m_bJumping)
+	if (m_bJumping|| bDiving)
 		return;
 
 	TransformState = ETransformState::Boar;
@@ -338,7 +357,7 @@ void AMainCharacter::UpdateTransformBoar()
 // 兎に変身したときの処理
 void AMainCharacter::UpdateTransformRabbit()
 {
-	if (m_bJumping || bIsPushingStone)
+	if (m_bJumping || bIsPushingStone|| bDiving)
 		return;
 
 	TransformState = ETransformState::Rabbit;
@@ -350,7 +369,7 @@ void AMainCharacter::UpdateTransformRabbit()
 // 熊に変身したときの処理
 void AMainCharacter::UpdateTransformElephant()
 {
-	if (m_bJumping || bIsPushingStone)
+	if (m_bJumping || bIsPushingStone|| bDiving)
 		return;
 
 	TransformState = ETransformState::Elephant;
@@ -362,7 +381,7 @@ void AMainCharacter::UpdateTransformElephant()
 // 変身状態を解除するときの処理
 void AMainCharacter::UpdateTransformCancel()
 {
-	if (m_bJumping || bIsPushingStone)
+	if (m_bJumping || bIsPushingStone|| bDiving)
 		return;
 
 	TransformState = ETransformState::Human;
@@ -378,12 +397,16 @@ void AMainCharacter::UpdateUseAbility()
 	{
 		UpdateRabbitUbility();
 	}
-	else if (
-		TransformState == ETransformState::Boar
-		|| TransformState == ETransformState::Elephant
-	)
+	else if (TransformState == ETransformState::Boar)
 	{
 		UseAbilityCheck();
+	}
+	else if (TransformState == ETransformState::Elephant)
+	{
+		if (UseAbilityCheck())
+		{
+			Diving();
+		}
 	}
 
 	if (!bIsPushingStone) {
@@ -420,7 +443,7 @@ bool AMainCharacter::UseAbilityCheck()
 		FVector End = GetActorLocation() + ForwardVector * 50.f;
 
 		//デバッグ確認用のラインを描画
-		//DrawDebugLine(GetWorld(), Start, End, FColor::Green, false, 5.0f);
+		DrawDebugLine(GetWorld(), Start, End, FColor::Green, false, 5.0f);
 
 		End.Y = Start.Y;
 
@@ -441,13 +464,17 @@ bool AMainCharacter::UseAbilityCheck()
 			//今ヒットしたActorが、持ち上げられるオブジェクトActorの場合
 			if (OutHit.GetActor()->ActorHasTag("Gimmick"))
 			{
-				UPaperSpriteComponent* HitBoxComp = Cast<UPaperSpriteComponent>(OutHit.GetComponent());
+				UBoxComponent* HitBoxComp = Cast<UBoxComponent>(OutHit.GetComponent());
 
 				if (HitBoxComp)
 				{
 					AGimmickBase* pLiftObject = Cast<AGimmickBase>(OutHit.GetActor());
 					Check = pLiftObject->IsAnimalcheck(TransformState);
-					pLiftObject->Gimmick();
+					if (Check)
+					{
+						OutHit.GetActor()->ActorHasTag("Gimmick");
+						pLiftObject->Gimmick();
+					}
 				}
 				else
 				{
@@ -528,18 +555,20 @@ void AMainCharacter::UpdateRabbitUbility()
 void AMainCharacter::UpdateElephantUbility(float Deltatime)
 {
 	if (!bDive)return;
-	UE_LOG(LogTemp, Warning, TEXT("ElephantUbility"));
-	ForwardVector = GetForwardVector(PlayerDirection);
+
+	if(!bDiveset)Diving();
+	
 	Alpha += Deltatime;
 
 	float T = FMath::Clamp(Alpha, 0.0f, 1.0f);
 
-	FVector NewLoaction = FMath::Lerp(Start_Jump, End_Jump, T);
+	FVector NewLoaction = FMath::Lerp(StartDive, EndDive, T);
 
 	if (T == 1.f)
 	{
 		Alpha = 0.f;
 		bDive = false;
+		bDiveset = false;
 		if (!bDiving)bDiving = true;
 		else bDiving = false;
 	}
@@ -549,12 +578,12 @@ void AMainCharacter::UpdateElephantUbility(float Deltatime)
 // 潜水時の処理
 void AMainCharacter::Diving()
 {
+	ForwardVector = GetForwardVector(PlayerDirection);
 	// 現在位置を指定
-	Start_Jump = GetActorLocation();
+	StartDive = GetActorLocation();
 	// 現在位置とスプライトサイズと方向ベクトルを計算し着地点を計算
-	End_Jump = GetActorLocation() + 80.f * ForwardVector;
-
-	bDive = true;
+	EndDive = StartDive + 50.f * ForwardVector;
+	bDiveset = true;
 }
 
 // プレイヤーの向きに対応する方向ベクトルを取得する
@@ -638,11 +667,16 @@ void AMainCharacter::UpdateDash(float Deltatime)
 		if (CurrentPlayerState != EPlayerState::Move) { bDashing = false; }
 		CurrentSpeed = GetVelocity().Size2D();
 
+		if (bintovergrownPath)
+		{
+			UpdatePath(Movementvector);
+		}
+
 		// ダッシュゲージが100%になるまで計算
 		if (DashGauge <= 100.f)
 		{
 			DashGauge = (CurrentSpeed / MaxSpeed) * 100.f;
-			//UE_LOG(LogTemp, Warning, TEXT("Floatの値: %f"), DashGauge);
+			UE_LOG(LogTemp, Warning, TEXT("Floatの値: %f"), DashGauge);
 
 		}
 		// 50%を超えたら突撃中にする
@@ -684,8 +718,46 @@ FVector AMainCharacter::Jump(FVector p1, FVector p2, FVector p3, float t)
 	return FMath::Lerp(A, B, t);
 }
 
+// ダッシュ中の処理
+void AMainCharacter::UpdatePath(const FVector2f& MovementVector)
+{
+	FVector2f Speed = MovementVector;
+
+	if (MovementVector.X != 0.0f)
+	{
+		if (MovementComponent->Velocity.Y != 0.0f)
+		{
+			AddMovementInput(FVector(1, 0, 0), Speed.X);
+		}
+		AddMovementInput(FVector(1, 0, 0), MovementVector.X);
+	}
+	else if (MovementVector.Y != 0.0f)
+	{
+		if (MovementComponent->Velocity.X != 0.0f)
+		{
+			AddMovementInput(FVector(1, 0, 0), Speed.Y);
+		}
+
+		// キャラクターの前方向に移動する
+		AddMovementInput(FVector(0, -1, 0), MovementVector.Y);
+	}
+
+}
+
 // 移動制限を設定する
 void AMainCharacter::SetMovementConstraint(const FVector2f& NewConstraint)
 {
 	MovementConstraint = FVector(NewConstraint.X, NewConstraint.Y, 0.0f);
+}
+
+void AMainCharacter::SetOvergrownPathvector(FVector2f movementvector)
+{
+	if (Movementvector.X < movementvector.X)
+	{
+		Movementvector.X = movementvector.X;
+	}
+	if (Movementvector.Y < movementvector.Y)
+	{
+		Movementvector.Y = movementvector.Y;
+	}
 }

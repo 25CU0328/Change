@@ -147,11 +147,22 @@ public:
 	// 突撃中の処理
 	bool GetbChargeing() { return bDashing; }
 
+	// 潜水中か
+	bool GetbDaving() { return bDiving; }
+
+	//ジャンプ中か？
+	bool GetIsJumping() { return m_bJumping; }
+
 	// 荒地に入ってるか？
 	void SetintoOvergrownPath(bool intoOvergrownPath)
 	{
 		bintovergrownPath = intoOvergrownPath;
 	}
+
+	// ダイブ中を設定
+	void SetDive(bool bdive) { bDive = bdive; }
+
+	void SetOvergrownPathvector(FVector2f movementvector);
 private:
 
 	// プレイヤー状態を更新する
@@ -206,8 +217,12 @@ private:
 	UPROPERTY()
 	float ChargeThreshold;	// 突撃に入る閾値
 	bool bintovergrownPath;	// 荒地に入ってるか？
+	FVector2f Movementvector;
 
 	// 象関連
 	bool bDive;			// 潜り中か？
 	bool bDiving;
+	bool bDiveset;
+	FVector StartDive;
+	FVector EndDive;
 };

@@ -3,14 +3,24 @@
 
 #include "GimmickBase.h"
 #include "PaperSpriteComponent.h"
+#include "Change/MainCharacter.h"
+#include "Components/BoxComponent.h"
 
 // Sets default values
 AGimmickBase::AGimmickBase()
-	:IsUesAbility(false)
+	: IsUesAbility(false)
+	, pChara(NULL)
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
+	// ルートに置くベースオブジェクト生成
+	pBase = CreateDefaultSubobject<USceneComponent>(TEXT("SceneComp"));
+	RootComponent = pBase;
+
+	// コリジョン判定用ボックスコンポ―ネット生成
+	pBoxComp = CreateDefaultSubobject<UBoxComponent>(TEXT("CollisionComp"));
+	pBoxComp->SetupAttachment(RootComponent);
 }
 
 // Called when the game starts or when spawned
@@ -21,16 +31,15 @@ void AGimmickBase::BeginPlay()
 	// スプライトコンポネントを取得する
 	SpriteComponent = GetComponentByClass<UPaperSpriteComponent>();
 
-	if (SpriteComponent)
+	if (pBoxComp)
 	{
 		// 衝突開始イベントのバインディング
-		SpriteComponent->OnComponentBeginOverlap.AddDynamic(
+		pBoxComp->OnComponentBeginOverlap.AddDynamic(
 			this,
 			&AGimmickBase::OnOverlapBegin
 		);
-
 		// 衝突終了イベントのバインディング
-		SpriteComponent->OnComponentEndOverlap.AddDynamic(
+		pBoxComp->OnComponentEndOverlap.AddDynamic(
 			this,
 			&AGimmickBase::OnOverlapEnd
 		);
@@ -78,6 +87,4 @@ void AGimmickBase::IsUseAbility(bool useing)
 
 // ギミックの能力
 void AGimmickBase::Gimmick()
-{
-
-}
+{}
