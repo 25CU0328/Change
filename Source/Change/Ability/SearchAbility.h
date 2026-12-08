@@ -1,23 +1,27 @@
-#pragma once
+ï»¿#pragma once
 
 #include "AbilityBase.h"
 
-class USearchAbility : UAbilityBase
+class FSearchAbility : public FAbilityBase
 {
 public:
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-	USearchAbility();
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~USearchAbility();
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	FSearchAbility(AMainCharacter* InMainCharacter);
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~FSearchAbility();
 
-	// –ˆƒtƒŒ[ƒ€XV‚·‚éˆ—
-	void Tick();
+	// æ¯ãƒ•ãƒ¬ãƒ¼ãƒ ã®æ›´æ–°å‡¦ç†
+	void Tick(double DeltaTime) override;
+protected:
+	// èƒ½åŠ›ç™ºå‹•æ™‚ã®å‡¦ç†
+	void OnActivate() override;
+	// èƒ½åŠ›è§£é™¤æ™‚ã®å‡¦ç†
+	void OnDeactivate() override;
 
-public:
-	// ”\—Í”­“®
-	void Activate();
-	// ”\—Í‰ğœ
-	void Deactivate();
+private:
+	// ç›®æ¨™ Scale
+	FVector TargetScale = FVector(8.0f, 8.0f, 8.0f);
 
-
+	// ã‚¹ã‚±ãƒ¼ãƒ«è£œé–“ã‚’è¡Œã†æ™‚ã®é€Ÿåº¦
+	float ScaleInterpSpeed = 0.35f;
 };

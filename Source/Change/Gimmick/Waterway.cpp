@@ -5,12 +5,26 @@
 #include "Change/ETransformState.h"
 #include "Change/MainCharacter.h"
 
+#include "Kismet/GameplayStatics.h" 
+#include "Change/Event/GameEventSubsystem.h"
 // 毎フレームの更新処理
 void AWaterway::Tick(float DeltaTime)
 {
 	if (IsUesAbility)
 	{
 		Gimmick();
+	}
+
+	if(pChara)
+	{
+		if(pChara->GetTransformState() != ETransformState::Elephant 
+			&& !pChara->IsUsingAbility()
+		)
+		{
+
+			auto EventSystem = UGameplayStatics::GetGameInstance(GetWorld())->GetSubsystem<UGameEventSubsystem>();
+			EventSystem->SendEvent(EGameEvent::PlayerRespawn, "");
+		}
 	}
 }
 
@@ -33,6 +47,7 @@ void AWaterway::OnOverlapBegin(
 		{
 			pChara->SetDive(true);
 		}
+
 	}
 }
 
@@ -45,6 +60,21 @@ void AWaterway::OnOverlapEnd(
 )
 {
 	if (!OtherActor)return;
+
+	if (OtherActor->ActorHasTag("Player"))
+	{
+		if(!pChara) return;
+
+		if(pChara->GetTransformState() == ETransformState::Elephant)
+		{
+			pChara->SetDive(false);
+			pChara->SetDiving(false);
+			pChara->SetPlayerState(EPlayerState::Idle);
+			UE_LOG(LogTemp, Warning, TEXT("Elephant Stop Dive"));
+		}
+
+		pChara = nullptr;
+	}
 }
 
 // ギミックの能力

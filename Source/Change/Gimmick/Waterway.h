@@ -39,4 +39,5 @@ private:
 	// ギミックの能力
 	void Gimmick()override;
 
+	AMainCharacter* pChara;
 };

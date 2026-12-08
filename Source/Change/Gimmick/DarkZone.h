@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 #pragma once
 
@@ -18,17 +18,17 @@ class CHANGE_API ADarkZone : public AActor
 	GENERATED_BODY()
 	
 public:	
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	ADarkZone();
 
 protected:
-	// ƒQ[ƒ€ŠJn–”‚Í¶¬‚³‚ê‚½‚ÉŒÄ‚Î‚ê‚½ˆ—
+	// ã‚²ãƒ¼ãƒ é–‹å§‹æ™‚åˆã¯ç”Ÿæˆã•ã‚ŒãŸæ™‚ã«å‘¼ã°ã‚ŒãŸå‡¦ç†
 	virtual void BeginPlay() override;
 
-	// –ˆƒtƒŒ[ƒ€ŒÄ‚Î‚ê‚éˆ—
+	// æ¯ãƒ•ãƒ¬ãƒ¼ãƒ å‘¼ã°ã‚Œã‚‹å‡¦ç†
 	virtual void Tick(float DeltaTime) override;
 protected:
-	// ÚG‚µn‚ß‚½‚ÉŒÄ‚Î‚ê‚éƒCƒxƒ“ƒgŠÖ”
+	// æ¥è§¦ã—å§‹ã‚ãŸæ™‚ã«å‘¼ã°ã‚Œã‚‹ã‚¤ãƒ™ãƒ³ãƒˆé–¢æ•°
 	UFUNCTION()
 	void OnOverlapBegin(
 		UPrimitiveComponent* OverlappedComp, 
@@ -39,7 +39,7 @@ protected:
 		const FHitResult& SweepResult
 	);
 
-	// —£‚ên‚ß‚½‚ÉŒÄ‚Î‚ê‚éƒCƒxƒ“ƒgŠÖ”
+	// é›¢ã‚Œå§‹ã‚ãŸæ™‚ã«å‘¼ã°ã‚Œã‚‹ã‚¤ãƒ™ãƒ³ãƒˆé–¢æ•°
 	UFUNCTION()
 	void OnOverlapEnd(
 		UPrimitiveComponent* OverlappedComp, 
@@ -48,38 +48,41 @@ protected:
 		int32 OtherBodyIndex
 	);
 
+	// ãƒ«ãƒ¼ãƒ ãƒªã‚»ãƒƒãƒˆæ™‚ã®å‡¦ç†
+	void OnRoomReset(const FString& EventName, const FString& Param);
+
 protected:
-	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[
+	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TObjectPtr<UBoxComponent> BoxComponent;
-	// ƒXƒvƒ‰ƒCƒgƒRƒ“ƒ|[ƒlƒ“ƒg
+	// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆ
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TObjectPtr<UPaperSpriteComponent> SpriteComponent;
-	// ƒ‹[ƒgƒV[ƒ“ƒRƒ“ƒ|[ƒlƒ“ƒg
+	// ãƒ«ãƒ¼ãƒˆã‚·ãƒ¼ãƒ³ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆ
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<USceneComponent> RootSceneComponent;
-	// ƒ}ƒXƒNƒ}ƒeƒŠƒAƒ‹‚ÌƒCƒ“ƒXƒ^ƒ“ƒX
+	// ãƒã‚¹ã‚¯ãƒãƒ†ãƒªã‚¢ãƒ«ã®ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹
 	TObjectPtr<UMaterialInstanceDynamic> MaskMaterialInstance;
 
 	TObjectPtr<AMainCharacter> MainCharacter;
 
 protected:
 	const float TileSize = 32.0f;
-	// ƒ}ƒXƒNƒ}ƒeƒŠƒAƒ‹
+	// ãƒã‚¹ã‚¯ãƒãƒ†ãƒªã‚¢ãƒ«
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DarkZone")
 	TObjectPtr<UMaterial> MaskMaterial;
-	// ƒ}ƒXƒN‚Ì•\¦”ÍˆÍ
+	// ãƒã‚¹ã‚¯ã®è¡¨ç¤ºç¯„å›²
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DarkZone")
 	float NormalDisplayRange = 1.0f;
 
-	// ƒ}ƒXƒN‚Ì•\¦”ÍˆÍ
+	// ãƒã‚¹ã‚¯ã®è¡¨ç¤ºç¯„å›²
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DarkZone")
 	float OwlDisplayRange = 1.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DarkZone")
 	float BoaderGradationRange = 1.0f;
 
-	// •\¦”ÍˆÍŠOƒOƒ‰ƒf[ƒVƒ‡ƒ“‚ğ‚·‚é”ÍˆÍ
+	// è¡¨ç¤ºç¯„å›²å¤–ã‚°ãƒ©ãƒ‡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’ã™ã‚‹ç¯„å›²
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DarkZone")
 	float GradationRange = 10.0f;
 };

@@ -1,56 +1,67 @@
-#pragma once
+ï»¿#pragma once
 
-#include "UObject/ObjectPtr.h"
+#include "CoreMinimal.h"
 #include "AbilityType.h"
 #include "Change/MainCharacter.h"
 
-// ”\—Í‚ğ’è‹`‚·‚éƒNƒ‰ƒX‚ÌŠî’êƒNƒ‰ƒX
-class UAbilityBase
+// èƒ½åŠ›ã‚’å®šç¾©ã™ã‚‹ã‚¯ãƒ©ã‚¹ã®åŸºåº•ã‚¯ãƒ©ã‚¹
+class FAbilityBase
 {
 public:
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-	UAbilityBase(AMainCharacter* Owner) { MainCharacter = Owner; }
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~UAbilityBase(){}
-
-	// –ˆƒtƒŒ[ƒ€XV‚·‚éˆ—
-	virtual void Tick(double DeltaTime) 
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	FAbilityBase(AMainCharacter* Owner) 
+		: MainCharacter(Owner)
 	{
-		if (bIsActivating)
-		{
-			ActivateCounter = ActivateCounter > 0 ? ActivateCounter - (float)DeltaTime : ActivateCounter;
-		}
-		else
-		{
-			CoolDownCounter = CoolDownCounter > 0 ? CoolDownCounter - (float)DeltaTime : CoolDownCounter;
-		}
-	}
-public:
-	// ”\—Í‚ğ”­“®‚·‚é
-	virtual void Activate() = 0;
-	// ”\—Í‚ğ‰ğœ‚·‚é
-	virtual void Deactivate() = 0;
 
-	// ”­“®’†‚©‚Ç‚¤‚©
+	}
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~FAbilityBase(){}
+
+	// æ¯ãƒ•ãƒ¬ãƒ¼ãƒ æ›´æ–°ã™ã‚‹å‡¦ç†
+	virtual void Tick(double DeltaTime);
+public:
+	// èƒ½åŠ›ã‚’ç™ºå‹•ã™ã‚‹
+	void Activate();
+	// èƒ½åŠ›ã‚’è§£é™¤ã™ã‚‹
+	void Deactivate();
+
+	// ç™ºå‹•ä¸­ã‹ã©ã†ã‹
 	bool IsActivating() const { return bIsActivating; }
 
+	// ã‚¯ãƒ¼ãƒ«ãƒ€ã‚¦ãƒ³ä¸­ã‹ã©ã†ã‹
+	bool IsOnCoolDown() const { return CoolDownCounter > 0; }
+	
+	// èƒ½åŠ›ãŒç™ºå‹•å¯èƒ½ã‹ã©ã†ã‹
+	bool IsActivatable() const
+	{
+		return MainCharacter != nullptr
+			&& !IsActivating()
+			&& !IsOnCoolDown();
+	}
+
+	// èƒ½åŠ›ã®ç¨®é¡ã‚’å–å¾—ã™ã‚‹
+	EAbilityType GetAbilityType() const { return AbilityType; }
 protected:
-	// ”\—Í‚Ìí—Ş
+	virtual void OnActivate() {}
+	virtual void OnDeactivate() {}
+
+protected:
+	// èƒ½åŠ›ã®ç¨®é¡
 	EAbilityType AbilityType = EAbilityType::None;
 
-	// ”\—Í‚Ì”­“®ŠÔ
+	// èƒ½åŠ›ã®ç™ºå‹•æ™‚é–“
 	float ActivateTime = 0;
-	// Ÿ‚Ì”­“®‚Ü‚Å•K{‚ÌƒN[ƒ‹ƒ_ƒEƒ“
+	// æ¬¡ã®ç™ºå‹•ã¾ã§å¿…é ˆã®ã‚¯ãƒ¼ãƒ«ãƒ€ã‚¦ãƒ³
 	float CoolDownTime = 0;
-	// ”\—Í‚ª”­“®’†‚©‚ğ•\‚·ƒtƒ‰ƒO
+	// èƒ½åŠ›ãŒç™ºå‹•ä¸­ã‹ã‚’è¡¨ã™ãƒ•ãƒ©ã‚°
 	bool bIsActivating = false;
 
-	// Š—LÒ
-	TObjectPtr<AMainCharacter> MainCharacter;
+	// æ‰€æœ‰è€…
+	AMainCharacter* MainCharacter;
 private:
-	// ”\—Í”­“®‚ÌƒJƒEƒ“ƒ^[
+	// èƒ½åŠ›ç™ºå‹•ã®ã‚«ã‚¦ãƒ³ã‚¿ãƒ¼
 	float ActivateCounter = 0;
-	// ƒN[ƒ‹ƒ_ƒEƒ“‚ÌƒJƒEƒ“ƒ^[
+	// ã‚¯ãƒ¼ãƒ«ãƒ€ã‚¦ãƒ³ã®ã‚«ã‚¦ãƒ³ã‚¿ãƒ¼
 	float CoolDownCounter = 0;
 	
 	

@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "Water.h"
@@ -52,7 +52,7 @@ void AWater::Gimmick()
 {
 	if (!pChara)return;
 
-	if (!pChara->GetIsJumping() && !pChara->GetbDaving())
+	if (!pChara->IsUsingAbility() && !pChara->GetbDaving())
 	{
 		// イベント発送
 		auto EventManager = GetGameInstance()->GetSubsystem<UGameEventSubsystem>();

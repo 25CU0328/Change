@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 #pragma once
 
@@ -64,13 +64,4 @@ protected:
 	UPROPERTY()
 	AMainCharacter* m_pPlayerChara;
 	TObjectPtr<UPaperSpriteComponent> SpriteComponent;
-
-	// 接触用のコリジョン
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
-	UBoxComponent* pBoxComp;
-
-	// ベースコンポ―ネット
-	UPROPERTY()
-	USceneComponent* pBase;
-
 };
