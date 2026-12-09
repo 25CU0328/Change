@@ -96,11 +96,13 @@ public:
 	// 変身時の状態
 	ETransformState TransformState;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability")
-	TObjectPtr<USphereComponent> AbilityCollider;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ability")
+	TObjectPtr<USphereComponent> SearchCollider;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability")
-	TObjectPtr<UPaperSpriteComponent> AbilitySprite;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ability")
+	TObjectPtr<UPaperSpriteComponent> InnerSearchSprite;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ability")
+	TObjectPtr<UPaperSpriteComponent> OuterSearchSprite;
 private:
 	// 
 	TArray<FAbilityBase*> CurrentAbilities;
@@ -167,6 +169,8 @@ public:
 	// 能力を使用しているかどうか
 	bool IsUsingAbility();
 
+	// 指定した能力タイプを使用しているかどうか
+	bool IsUsingAbilityWithType(EAbilityType TargetAbilityType);
 
 	// 荒地に入ってるか？
 	void SetintoOvergrownPath(bool intoOvergrownPath)

@@ -19,6 +19,8 @@ protected:
 	void OnDeactivate() override;
 
 private:
+	// 初期 Scale
+	FVector InitialScale = FVector(2.0f, 2.0f, 2.0f);
 	// 目標 Scale
 	FVector TargetScale = FVector(8.0f, 8.0f, 8.0f);
 
