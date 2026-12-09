@@ -14,13 +14,6 @@ AOvergrownPath::AOvergrownPath()
 	
 {
 
-	// ルートに置くベースオブジェクト生成
-	pBase = CreateDefaultSubobject<USceneComponent>(TEXT("SceneComp"));
-	RootComponent = pBase;
-
-	// コリジョン判定用ボックスコンポ―ネット生成
-	pBoxComp = CreateDefaultSubobject<UBoxComponent>(TEXT("CollisionComp"));
-	pBoxComp->SetupAttachment(RootComponent);
 }
 
 // Called when the game starts or when spawned

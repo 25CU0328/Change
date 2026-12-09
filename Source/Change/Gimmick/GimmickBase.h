@@ -9,7 +9,10 @@
 
 #include "GimmickBase.generated.h"
 
+//前方宣言
+class UBoxComponent;
 class UPaperSpriteComponent;
+class AMainCharacter;
 
 UCLASS()
 class CHANGE_API AGimmickBase : public AActor
@@ -61,10 +64,21 @@ public:
 	virtual void Gimmick();
 
 	// 能力使用しているか
-	void IsUseAbility(bool useing);
+	virtual void IsUseAbility(bool useing);
 
 protected:
 	//能力を使用しているか
 	bool IsUesAbility;
+
+	// 接触用のコリジョン
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	UBoxComponent* pBoxComp;
+
+	// ベースコンポ―ネット
+	UPROPERTY()
+	USceneComponent* pBase;
+
+	UPROPERTY()
+	AMainCharacter* pChara;
 
 };

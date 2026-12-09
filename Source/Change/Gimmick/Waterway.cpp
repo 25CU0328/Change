@@ -2,21 +2,11 @@
 
 
 #include "Waterway.h"
-#include "Components/BoxComponent.h"
+#include "Change/ETransformState.h"
+#include "Change/MainCharacter.h"
 
-// Sets default values
-AWaterway::AWaterway()
-	:bPlayerAbility(false)
-{
-	// ルートに置くベースオブジェクト生成
-	pBase = CreateDefaultSubobject<USceneComponent>(TEXT("SceneComp"));
-	RootComponent = pBase;
-
-	// コリジョン判定用ボックスコンポ―ネット生成
-	pBoxComp = CreateDefaultSubobject<UBoxComponent>(TEXT("CollisionComp"));
-	pBoxComp->SetupAttachment(RootComponent);
-}
-
+#include "Kismet/GameplayStatics.h" 
+#include "Change/Event/GameEventSubsystem.h"
 // 毎フレームの更新処理
 void AWaterway::Tick(float DeltaTime)
 {
@@ -24,20 +14,70 @@ void AWaterway::Tick(float DeltaTime)
 	{
 		Gimmick();
 	}
+
+	if(pChara)
+	{
+		if(pChara->GetTransformState() != ETransformState::Elephant 
+			&& !pChara->IsUsingAbility()
+		)
+		{
+
+			auto EventSystem = UGameplayStatics::GetGameInstance(GetWorld())->GetSubsystem<UGameEventSubsystem>();
+			EventSystem->SendEvent(EGameEvent::PlayerRespawn, "");
+		}
+	}
 }
 
-// 対象の動物かどうかチェック
-bool AWaterway::IsAnimalcheck(ETransformState etrasnformstate)
+// 衝突開始時呼び出される
+void AWaterway::OnOverlapBegin(
+	UPrimitiveComponent* OverlappedComponent,
+	AActor* OtherActor,
+	UPrimitiveComponent* OtherComp,
+	int32 OtherBodyIndex,
+	bool bFromSweep,
+	const FHitResult& SweepResult
+)
 {
-	bool check = false;
-	// 合っているならtrueにする
-	if (etrasnformstate == ETransformState::Elephant)
+	if (!OtherActor)return;
+
+	if (OtherActor->ActorHasTag("Player"))
 	{
-		check = true;
+		pChara = Cast<AMainCharacter>(OtherActor);
+		if (pChara->GetTransformState() == ETransformState::Elephant)
+		{
+			pChara->SetDive(true);
+		}
+
 	}
-	return check;
+}
+
+// 衝突終了時呼び出される
+void AWaterway::OnOverlapEnd(
+	UPrimitiveComponent* OverlappedComponent,
+	AActor* OtherActor,
+	UPrimitiveComponent* OtherComp,
+	int32 OtherBodyIndex
+)
+{
+	if (!OtherActor)return;
+
+	if (OtherActor->ActorHasTag("Player"))
+	{
+		if(!pChara) return;
+
+		if(pChara->GetTransformState() == ETransformState::Elephant)
+		{
+			pChara->SetDive(false);
+			pChara->SetDiving(false);
+			pChara->SetPlayerState(EPlayerState::Idle);
+			UE_LOG(LogTemp, Warning, TEXT("Elephant Stop Dive"));
+		}
+
+		pChara = nullptr;
+	}
 }
 
 // ギミックの能力
 void AWaterway::Gimmick()
-{}
+{
+}

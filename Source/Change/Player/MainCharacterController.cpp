@@ -212,7 +212,7 @@ void AMainCharacterController::OnIA_TransformBoar()
 	if (!bEnableInput)
 		return;
 
-	MainCharacter->UpdateTransformBoar();
+	MainCharacter->SetTransformState(ETransformState::Boar);
 }
 
 // 兎に変身するボタンが押されたら呼び出される関数
@@ -222,7 +222,7 @@ void AMainCharacterController::OnIA_TransformRabbit()
 	if (!bEnableInput)
 		return;
 
-	MainCharacter->UpdateTransformRabbit();
+	MainCharacter->SetTransformState(ETransformState::Rabbit);
 }
 
 // 兎に変身するボタンが押されたら呼び出される関数
@@ -232,7 +232,7 @@ void AMainCharacterController::OnIA_TransformElephant()
 	if (!bEnableInput)
 		return;
 
-	MainCharacter->UpdateTransformElephant();
+	MainCharacter->SetTransformState(ETransformState::Elephant);
 }
 
 // フクロウに変身するボタンが押されたら呼び出される関数
@@ -263,7 +263,7 @@ void AMainCharacterController::OnIA_TransformCancel()
 	if (!bEnableInput)
 		return;
 
-	MainCharacter->UpdateTransformCancel();
+	MainCharacter->SetTransformState(ETransformState::Human);
 }
 
 // 能力使用ボタンが押されたら呼び出される関数

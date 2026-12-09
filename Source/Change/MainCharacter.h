@@ -19,6 +19,9 @@ class UPaperZDAnimInstance;
 class UPaperZDAnimationComponent;
 class UPaperSpriteComponent;
 
+class USphereComponent;
+class UCapsuleComponent;
+class FAbilityBase;
 UCLASS()
 class CHANGE_API AMainCharacter : public ACharacter
 {
@@ -46,26 +49,11 @@ public:
 	// プレイヤーの向きを更新する
 	void UpdateDirection(const FVector2f& MovementVector);
 
-	// 猪に変身したときの処理
-	void UpdateTransformBoar();
-
-	// 兎に変身したときの処理
-	void UpdateTransformRabbit();
-
-	// 熊に変身したときの処理
-	void UpdateTransformElephant();
-
-	// 変身状態を解除するときの処理
-	void UpdateTransformCancel();
-
 	// 能力を使用時の処理
 	void UpdateUseAbility();
 
 	// 能力が使用できるかチェック
 	bool UseAbilityCheck();
-
-	// 兎のアビリティ使用時の処理
-	void UpdateRabbitUbility();
 
 	// 象のアビリティ使用の処理
 	void UpdateElephantUbility(float Deltatime);
@@ -75,9 +63,6 @@ public:
 
 	// 潜水時の処理
 	void Diving();
-
-	// ジャンプ処理
-	void UpdateJump(float Deltatime);
 
 	// ダッシュ使用時の処理
 	void UpdateUseDash();
@@ -90,8 +75,6 @@ public:
 
 	// 突撃中の処理
 	void UpdateCharge();
-
-	FVector Jump(FVector p1, FVector p2, FVector p3, float t);
 
 public:
 	// アニメションをコントロールするコンポネント
@@ -112,6 +95,40 @@ public:
 
 	// 変身時の状態
 	ETransformState TransformState;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability")
+	TObjectPtr<USphereComponent> AbilityCollider;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ability")
+	TObjectPtr<UPaperSpriteComponent> AbilitySprite;
+private:
+	// 
+	TArray<FAbilityBase*> CurrentAbilities;
+
+	// 
+	TArray<AGimmickBase*> Gimmicks;
+private:
+	// 衝突開始時呼び出される
+	UFUNCTION()
+	virtual void OnOverlapBegin(
+		UPrimitiveComponent* OverlappedComponent,
+		AActor* OtherActor,
+		UPrimitiveComponent* OtherComp,
+		int32 OtherBodyIndex,
+		bool bFromSweep,
+		const FHitResult& SweepResult
+	);
+
+	// 衝突終了時呼び出される
+	UFUNCTION()
+	virtual void OnOverlapEnd(
+		UPrimitiveComponent* OverlappedComponent,
+		AActor* OtherActor,
+		UPrimitiveComponent* OtherComp,
+		int32 OtherBodyIndex
+	);
+
+
 private:
 	// 移動処理を行うためのコンポーネント
 	TObjectPtr<UCharacterMovementComponent> MovementComponent;
@@ -126,10 +143,7 @@ public:
 	ETransformState GetTransformState() { return TransformState; }
 
 	// 現在の変身状態を返す
-	EPlayerState GetPlayertate() { return PlayerState; }
-
-	UPROPERTY()
-	TObjectPtr<UPaperSpriteComponent> SpriteComponent;
+	EPlayerState GetPlayertate() { return CurrentPlayerState; }
 
 	// 移動制限を設定する
 	void SetMovementConstraint(const FVector2f& NewConstraint);
@@ -147,11 +161,36 @@ public:
 	// 突撃中の処理
 	bool GetbChargeing() { return bDashing; }
 
+	// 潜水中か
+	bool GetbDaving() { return bDiving; }
+
+	// 能力を使用しているかどうか
+	bool IsUsingAbility();
+
+
 	// 荒地に入ってるか？
 	void SetintoOvergrownPath(bool intoOvergrownPath)
 	{
 		bintovergrownPath = intoOvergrownPath;
 	}
+
+	// ダイブ中を設定
+	void SetDive(bool bdive) { 
+		bDive = bdive;
+	}
+
+	void SetDiving(bool bdiving) {
+		bDiving = bdiving;
+	}
+
+	void SetOvergrownPathvector(FVector2f movementvector);
+
+	void SetPlayerState(EPlayerState playerstate) { 
+		CurrentPlayerState = playerstate;
+	}
+
+	// プレイヤーの向きに対応する方向ベクトルを取得する
+	FVector GetForwardVector();
 private:
 
 	// プレイヤー状態を更新する
@@ -165,9 +204,6 @@ private:
 	// アビリティを使用時のレイキャスト処理
 	// void UpdateUesAbilityLine();
 
-	// プレイヤーの向きに対応する方向ベクトルを取得する
-	FVector GetForwardVector(EPlayerDirection _playerdirection);
-
 	// ルームリセット時呼び出されるメソッド
 	void OnRoomReset(const FString& Message);
 private:
@@ -177,8 +213,6 @@ private:
 	bool bIsPushingStone;
 	bool StopMove;
 
-	EPlayerState PlayerState;
-
 	// 移動制限
 	FVector MovementConstraint;
 
@@ -186,13 +220,6 @@ private:
 	FAnimalFormData CurrentFormData;
 
 	FVector ForwardVector;
-	FVector m_posBeforeJump;
-	float m_jumpTime;
-	bool m_bJumping;
-	float m_nowJumpHeight;
-	FVector Start_Jump;
-	FVector Controlpoint_Jump;
-	FVector End_Jump;
 
 private:
 	// 能力使用に関係する諸々
@@ -206,8 +233,12 @@ private:
 	UPROPERTY()
 	float ChargeThreshold;	// 突撃に入る閾値
 	bool bintovergrownPath;	// 荒地に入ってるか？
+	FVector2f Movementvector;
 
 	// 象関連
 	bool bDive;			// 潜り中か？
 	bool bDiving;
+	bool bDiveset;
+	FVector StartDive;
+	FVector EndDive;
 };

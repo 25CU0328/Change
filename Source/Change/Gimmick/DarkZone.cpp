@@ -1,8 +1,10 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "DarkZone.h"
 
+#include "Kismet/GameplayStatics.h" 
+#include "Change/Event/GameEventSubsystem.h"
 // Sets default values
 ADarkZone::ADarkZone()
 {
@@ -14,30 +16,29 @@ ADarkZone::ADarkZone()
 	);
 	SetRootComponent(RootSceneComponent);
 
-	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[‚Ìì¬
+	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®ä½œæˆ
 	BoxComponent = CreateDefaultSubobject<UBoxComponent>(
 		TEXT("BoxComponent")
 	);
 	BoxComponent->SetupAttachment(RootSceneComponent);
 
-	// ƒXƒvƒ‰ƒCƒgƒRƒ“ƒ|[ƒlƒ“ƒg‚Ìì¬
+	// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®ä½œæˆ
 	SpriteComponent = CreateDefaultSubobject<UPaperSpriteComponent>(
 		TEXT("SpriteComponent")
 	);
 	SpriteComponent->SetupAttachment(RootSceneComponent);
-	
 }
 
 // Called when the game starts or when spawned
 void ADarkZone::BeginPlay()
 {
 	Super::BeginPlay();
-	// ƒXƒvƒ‰ƒCƒgƒRƒ“ƒ|[ƒlƒ“ƒg‚ÌÕ“Ëİ’è
+	// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®è¡çªè¨­å®š
 	SpriteComponent->SetCollisionEnabled(
 		ECollisionEnabled::NoCollision
 	);
 
-	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[‚ÌÕ“Ëİ’è
+	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®è¡çªè¨­å®š
 	BoxComponent->SetCollisionEnabled(
 		ECollisionEnabled::QueryOnly
 	);
@@ -50,10 +51,15 @@ void ADarkZone::BeginPlay()
 		&ADarkZone::OnOverlapEnd
 	);
 
-	// ƒ}ƒXƒNƒ}ƒeƒŠƒAƒ‹‚ÌƒCƒ“ƒXƒ^ƒ“ƒX‚ğì¬‚·‚é
+	// ãƒã‚¹ã‚¯ãƒãƒ†ãƒªã‚¢ãƒ«ã®ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’ä½œæˆã™ã‚‹
 	MaskMaterialInstance = UMaterialInstanceDynamic::Create(
 		MaskMaterial,
 		this
+	);
+
+	MaskMaterialInstance->SetScalarParameterValue(
+		TEXT("IsApplyEffect"),
+		1.0f
 	);
 
 	SpriteComponent->SetMaterial(
@@ -62,17 +68,11 @@ void ADarkZone::BeginPlay()
 	);
 }
 
-// –ˆƒtƒŒ[ƒ€ŒÄ‚Î‚ê‚éˆ—
+// æ¯ãƒ•ãƒ¬ãƒ¼ãƒ å‘¼ã°ã‚Œã‚‹å‡¦ç†
 void ADarkZone::Tick(float DeltaTime)
 {
 	if (MainCharacter)
 	{
-		UE_LOG(
-			LogTemp,
-			Warning,
-			TEXT("PlayerLocation: %s"),
-			*MainCharacter->GetActorLocation().ToString()
-		);
 		MaskMaterialInstance->SetVectorParameterValue(
 			TEXT("PlayerLocation"),
 			FVector4(
@@ -98,15 +98,21 @@ void ADarkZone::Tick(float DeltaTime)
 			);
 		}
 
-		// ƒOƒ‰ƒf[ƒVƒ‡ƒ“‚Ì”ÍˆÍ‚ğİ’è‚·‚é
+		// ã‚°ãƒ©ãƒ‡ãƒ¼ã‚·ãƒ§ãƒ³ã®ç¯„å›²ã‚’è¨­å®šã™ã‚‹
 		MaskMaterialInstance->SetScalarParameterValue(
 			TEXT("GradationRange"),
 			GradationRange * TileSize
 		);
 	}
+	else
+	{
+		MainCharacter = Cast<AMainCharacter>(
+			UGameplayStatics::GetPlayerCharacter(GetWorld(), 0)
+		);
+	}
 }
 
-// ÚG‚µn‚ß‚½‚ÉŒÄ‚Î‚ê‚éƒCƒxƒ“ƒgŠÖ”
+// æ¥è§¦ã—å§‹ã‚ãŸæ™‚ã«å‘¼ã°ã‚Œã‚‹ã‚¤ãƒ™ãƒ³ãƒˆé–¢æ•°
 UFUNCTION()
 void ADarkZone::OnOverlapBegin(
 	UPrimitiveComponent* OverlappedComp,
@@ -122,16 +128,14 @@ void ADarkZone::OnOverlapBegin(
 		return;
 	}
 
-	MainCharacter = Cast<AMainCharacter>(OtherActor);
-
-	// Œø‰Ê‚ğ“K‰‚·‚é
-	MaskMaterialInstance->SetScalarParameterValue(
+	// åŠ¹æœã‚’é©å¿œã™ã‚‹
+	/*MaskMaterialInstance->SetScalarParameterValue(
 		TEXT("IsApplyEffect"),
 		1.0f
-	);
+	);*/
 }
 
-// —£‚ên‚ß‚½‚ÉŒÄ‚Î‚ê‚éƒCƒxƒ“ƒgŠÖ”
+// é›¢ã‚Œå§‹ã‚ãŸæ™‚ã«å‘¼ã°ã‚Œã‚‹ã‚¤ãƒ™ãƒ³ãƒˆé–¢æ•°
 UFUNCTION()
 void ADarkZone::OnOverlapEnd(
 	UPrimitiveComponent* OverlappedComp,
@@ -145,11 +149,9 @@ void ADarkZone::OnOverlapEnd(
 		return;
 	}
 
-	// Œø‰Ê‚ğ“K‰‚µ‚È‚¢
-	MaskMaterialInstance->SetScalarParameterValue(
+	// åŠ¹æœã‚’é©å¿œã—ãªã„
+	/*MaskMaterialInstance->SetScalarParameterValue(
 		TEXT("IsApplyEffect"),
 		0.0f
-	);
-
-	MainCharacter = nullptr;
+	);*/
 }

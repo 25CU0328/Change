@@ -5,6 +5,8 @@
 #include "Engine/DataTable.h"
 
 #include "Change/ETransformState.h"
+#include "Change/Ability/AbilityType.h"
+
 #include "AnimalFormData.generated.h"
 
 // Animation class
@@ -39,4 +41,5 @@ struct CHANGE_API FAnimalFormData : public FTableRowBase
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collider")
     float ColliderHalfHeight = 0.0f;
+
 };
