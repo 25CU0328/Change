@@ -78,8 +78,23 @@ void AMainCharacter::BeginPlay()
 	AnimationComponent = FindComponentByClass<UPaperZDAnimationComponent>();
 
 	// 能力のスプライトとコライダーを取得する
-	AbilitySprite = FindComponentByClass<UPaperSpriteComponent>();
-	AbilityCollider = FindComponentByClass<USphereComponent>();
+	SearchCollider = FindComponentByClass<USphereComponent>();
+	SearchCollider->SetActive(false);
+
+	TArray<UPaperSpriteComponent*> SpriteComponents;
+	GetComponents<UPaperSpriteComponent>(SpriteComponents);
+	for (UPaperSpriteComponent* Component : SpriteComponents)
+	{
+		if (Component->ComponentHasTag(TEXT("AbilitySprite1")))
+		{
+			OuterSearchSprite = Component;
+		}
+		else if (Component->ComponentHasTag(TEXT("AbilitySprite2")))
+		{
+			InnerSearchSprite = Component;
+		}
+	}
+
 
 	auto EventManager = GetGameInstance()->GetSubsystem<UGameEventSubsystem>();
 	EventManager->Register<AMainCharacter>(
@@ -391,7 +406,6 @@ void AMainCharacter::UpdateUseAbility()
 		{
 			UE_LOG(LogTemp, Warning, TEXT("Rabbit has no abilities!"));
 		}
-		//UpdateRabbitUbility();
 	}
 	else if (TransformState == ETransformState::Boar)
 	{
@@ -679,6 +693,20 @@ bool AMainCharacter::IsUsingAbility()
 			{
 				return true;
 			}
+		}
+	}
+
+	return false;
+}
+
+// 指定した能力タイプを使用しているかどうか
+bool AMainCharacter::IsUsingAbilityWithType(EAbilityType TargetAbilityType)
+{
+	for (auto* Ability : CurrentAbilities)
+	{
+		if (Ability->GetAbilityType() == TargetAbilityType && Ability->IsActivating())
+		{
+			return true;
 		}
 	}
 

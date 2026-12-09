@@ -4,6 +4,8 @@
 
 #include "CoreMinimal.h"
 #include "GimmickBase.h"
+#include "PaperSpriteComponent.h"
+
 #include "GroundObject.generated.h"
 
 /**
@@ -14,9 +16,27 @@ class CHANGE_API AGroundObject : public AGimmickBase
 {
 	GENERATED_BODY()
 	
+	enum ObjectState
+	{
+		Normal,
+		Found,
+		Dig,
+	};
 
+public:
+	// 毎フレームの更新処理
+	virtual void Tick(float DeltaTime) override;
 
 protected:
+	// ゲーム開始時の処理
+	void BeginPlay();
+
+	// スプライトを更新する
+	void UpdateState(ObjectState NewState);
+
+	// ギミックの起動
+	void Gimmick();
+
 	// 衝突開始時呼び出される
 	void OnOverlapBegin(
 		UPrimitiveComponent* OverlappedComponent,
@@ -34,4 +54,18 @@ protected:
 		UPrimitiveComponent* OtherComp,
 		int32 OtherBodyIndex
 	);
+
+protected:
+	UPROPERTY(EditAnywhere)
+	float FoundTime = 2.0f;
+	float BackToNormalCounter = 0.0f;
+
+	ObjectState CurrentState = ObjectState::Normal;
+
+	UPROPERTY(EditAnywhere, Category = "Sprite")
+	TObjectPtr<UPaperSprite> FoundSprite;
+	UPROPERTY(EditAnywhere, Category = "Sprite")
+	TObjectPtr<UPaperSprite> DivedSprite;
+
+	
 };
