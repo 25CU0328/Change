@@ -1,17 +1,26 @@
 ﻿#pragma once
 
 #include "AbilityBase.h"
-
+#include "Change/Gimmick/GroundObject.h"
 class FSearchAbility : public FAbilityBase
 {
 public:
 	// コンストラクタ
-	FSearchAbility(AMainCharacter* InMainCharacter);
+	FSearchAbility(
+		AMainCharacter* InMainCharacter, 
+		EAbilityInputType InputType
+	);
 	// デストラクタ
 	~FSearchAbility();
 
 	// 毎フレームの更新処理
 	void Tick(double DeltaTime) override;
+
+	// 発見したオブジェクトを追加
+	void AddFoundObject(AGroundObject* NewObject);
+
+	// 発見したオブジェクトを削除
+	void RemoveFoundObject(AGroundObject* NewObject);
 protected:
 	// 能力発動時の処理
 	void OnActivate() override;
@@ -26,4 +35,7 @@ private:
 
 	// スケール補間を行う時の速度
 	float ScaleInterpSpeed = 0.35f;
+
+	// 発見したオブジェクトを管理する配列
+	TArray<AGroundObject*> FoundObjects;
 };

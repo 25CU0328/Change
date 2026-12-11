@@ -168,6 +168,18 @@ void AMainCharacterController::SetupInputComponent()
 		);
 	}
 
+	// 二番目のIAが設定された場合
+	if (IA_SubAbility)
+	{
+		// ボタンが押された瞬間 (Started)
+		EnhancedInputComponent->BindAction(
+			IA_SubAbility,
+			ETriggerEvent::Started,
+			this,
+			&AMainCharacterController::OnIA_SubAbility
+		);
+	}
+
 	// ダッシュ使用のIAが設定された場合
 	if (IA_UseDash)
 	{
@@ -274,6 +286,15 @@ void AMainCharacterController::OnIA_UseAbility()
 		return;
 
 	MainCharacter->UpdateUseAbility();
+}
+
+// 二番目の能力使用ボタンが押されたら呼び出される関数
+void AMainCharacterController::OnIA_SubAbility()
+{
+	if (!bEnableInput)
+		return;
+
+	MainCharacter->UseSubAbility();
 }
 
 // ダッシュ使用ボタンが押されたら呼び出される関数
