@@ -9,15 +9,8 @@
 // 毎フレームの更新処理
 void AGroundObject::Tick(float DeltaTime)
 {
-	UE_LOG(
-		LogTemp,
-		Warning,
-		TEXT(" AGroundObject::Tick")
-	);
 	if (BackToNormalCounter <= 0)
 		return;
-
-
 
 	BackToNormalCounter -= DeltaTime;
 
@@ -58,12 +51,6 @@ void AGroundObject::UpdateState(ObjectState NewState)
 	}
 
 	CurrentState = NewState;
-	UE_LOG(
-		LogTemp,
-		Warning,
-		TEXT("CurrentState %d"),
-		CurrentState
-		);
 }
 
 // ギミックの起動
@@ -86,15 +73,11 @@ void AGroundObject::OnOverlapBegin(
 	if (!OtherActor->ActorHasTag("Player"))
 		return;
 
-	ECollisionChannel ObjectType = OtherComp->GetCollisionObjectType();
+	// 既に掘られた場合、処理しない
+	if (CurrentState == ObjectState::Dig)
+		return;
 
-	UE_LOG(
-		LogTemp,
-		Warning,
-		TEXT("Player Collider With ObjectType = %d,  static_cast<ECollisionChannel>(ECollisionType::Gimmick) = %d"),
-		ObjectType,
-		static_cast<ECollisionChannel>(ECollisionType::Gimmick)
-	);
+	ECollisionChannel ObjectType = OtherComp->GetCollisionObjectType();
 
 	// 探知能力のコリジョンに触れた場合の処理
 	if(ObjectType == static_cast<ECollisionChannel>(ECollisionType::Gimmick))
@@ -111,6 +94,14 @@ void AGroundObject::OnOverlapEnd(
 	int32 OtherBodyIndex
 )
 {
+	// プレイヤーじゃない場合は処理しない
+	if (!OtherActor->ActorHasTag("Player"))
+		return;
+
+	// 既に掘られた場合、処理しない
+	if (CurrentState == ObjectState::Dig)
+		return;
+
 	ECollisionChannel ObjectType = OtherComp->GetCollisionObjectType();
 
 	// 探知能力のコリジョンに触れた場合の処理

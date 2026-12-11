@@ -23,9 +23,12 @@
 
 #include "Components/SphereComponent.h"
 #include "Components/CapsuleComponent.h"
+
 #include "Ability/AbilityBase.h"
 #include "Ability/SearchAbility.h"
 #include "Ability/JumpAbility.h"
+#include "Ability/DigAbility.h"
+#include "Ability/PounceAbility.h"
 
 // イベントを受けるためにインクルード
 #include "Change/Event/GameEventSubsystem.h"
@@ -79,7 +82,13 @@ void AMainCharacter::BeginPlay()
 
 	// 能力のスプライトとコライダーを取得する
 	SearchCollider = FindComponentByClass<USphereComponent>();
-	SearchCollider->SetActive(false);
+	SearchCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	SearchCollider->OnComponentBeginOverlap.AddDynamic(
+		this, &AMainCharacter::OnSearchOverlapBegin
+	);
+	SearchCollider->OnComponentEndOverlap.AddDynamic(
+		this, &AMainCharacter::OnSearchOverlapEnd
+	);
 
 	TArray<UPaperSpriteComponent*> SpriteComponents;
 	GetComponents<UPaperSpriteComponent>(SpriteComponents);
@@ -346,15 +355,48 @@ void AMainCharacter::ApplyCharacterFormData()
 	}
 
 	CurrentFormData = *Data;
-	
+
 	// アニメーションインスタンスを設定する
-	AnimationComponent->SetAnimInstanceClass(
-		CurrentFormData.AnimationInstance
-	);
+	AnimationComponent->SetAnimInstanceClass(CurrentFormData.AnimationInstance);
 
 	MovementComponent->MaxWalkSpeed = CurrentFormData.WalkMaxSpeed;
 	MovementComponent->BrakingDecelerationWalking = CurrentFormData.Deceleration;
 	MovementComponent->MaxAcceleration = CurrentFormData.Acceleration;
+}
+
+// 能力を生成する
+void AMainCharacter::ApplyAbilities()
+{
+	for (auto* Ability : CurrentAbilities)
+	{
+		delete Ability;
+	}
+	CurrentAbilities.Empty();
+
+	switch (TransformState)
+	{
+	case ETransformState::Human:
+		break;
+
+	case ETransformState::Boar:
+		break;
+
+	case ETransformState::Rabbit:
+		CurrentAbilities.Add(new FJumpAbility(this, EAbilityInputType::MainAbility));
+		break;
+
+	case ETransformState::Elephant:
+		break;
+
+	case ETransformState::Owl:
+		break;
+
+	case ETransformState::Fox:
+		CurrentAbilities.Add(new FSearchAbility(this, EAbilityInputType::MainAbility));
+		CurrentAbilities.Add(new FPounceAbility(this, EAbilityInputType::SubAbility));
+		break;
+
+	}
 }
 
 // 変身状態を設定する
@@ -371,23 +413,7 @@ void AMainCharacter::SetTransformState(ETransformState NewState)
 	
 	UE_LOG(LogTemp, Warning, TEXT("TransformState: %s"), *UEnum::GetValueAsString(TransformState));
 	
-	for (auto* Ability : CurrentAbilities)
-	{
-		delete Ability;
-	}
-	CurrentAbilities.Empty();
-
-	// 実験的なコード: 
-	// 変身状態がFoxの場合、FSearchAbilityを追加する
-	// 変身状態がRabbitの場合、FJumpAbilityを追加する
-	if (TransformState == ETransformState::Fox)
-	{
-		CurrentAbilities.Add(new FSearchAbility(this));
-	}
-	else if (TransformState == ETransformState::Rabbit)
-	{
-		CurrentAbilities.Add(new FJumpAbility(this));
-	}
+	ApplyAbilities();
 
 	// 変身後のデータを適用する
 	ApplyCharacterFormData();
@@ -400,7 +426,13 @@ void AMainCharacter::UpdateUseAbility()
 	{
 		if (CurrentAbilities.Num() > 0)
 		{
-			CurrentAbilities[0]->Activate();
+			for (auto* Ability : CurrentAbilities)
+			{
+				if (Ability->GetActivateInputType() == EAbilityInputType::MainAbility)
+				{
+					Ability->Activate();
+				}
+			}
 		}
 		else
 		{
@@ -422,7 +454,13 @@ void AMainCharacter::UpdateUseAbility()
 	{
 		if(CurrentAbilities.Num() > 0)
 		{
-			CurrentAbilities[0]->Activate();
+			for (auto* Ability : CurrentAbilities)
+			{
+				if (Ability->GetActivateInputType() == EAbilityInputType::MainAbility)
+				{
+					Ability->Activate();
+				}
+			}
 		}
 	}
 
@@ -432,14 +470,21 @@ void AMainCharacter::UpdateUseAbility()
 		return;
 	}
 
-	if (!m_bUesingAbility)
-	{
-		m_bUesingAbility = true;
-	}
-	else
-	{
-		m_bUesingAbility = false;
+	m_bUesingAbility = !m_bUesingAbility;
+}
 
+// 第二能力を使用時の処理
+void AMainCharacter::UseSubAbility()
+{
+	if (CurrentAbilities.Num() == 0)
+		return;
+
+	for (auto* Ability : CurrentAbilities)
+	{
+		if (Ability->GetActivateInputType() == EAbilityInputType::SubAbility)
+		{
+			Ability->Activate();
+		}
 	}
 }
 
@@ -758,5 +803,67 @@ void AMainCharacter::OnOverlapEnd(
 	if (AGimmickBase* Gimmick = Cast<AGimmickBase>(OtherActor))
 	{
 		Gimmicks.Remove(Gimmick);
+	}
+}
+
+// 衝突開始時呼び出される
+void AMainCharacter::OnSearchOverlapBegin(
+	UPrimitiveComponent* OverlappedComponent,
+	AActor* OtherActor,
+	UPrimitiveComponent* OtherComp,
+	int32 OtherBodyIndex,
+	bool bFromSweep,
+	const FHitResult& SweepResult
+)
+{
+	if (!OtherActor->ActorHasTag("Gimmick"))
+		return;
+
+	if (CurrentAbilities.Num() == 0)
+		return;
+
+	for (auto* Ability : CurrentAbilities)
+	{
+		if (!Ability)
+			continue;
+
+		if (Ability->GetAbilityType() == EAbilityType::Pounce)
+		{
+			auto* PounceAbility = static_cast<FPounceAbility*>(Ability);
+			if (auto* GroundObject = Cast<AGroundObject>(OtherActor))
+			{
+				PounceAbility->AddFoundObject(GroundObject);
+			}
+		}
+	}
+}
+
+// 衝突終了時呼び出される
+void AMainCharacter::OnSearchOverlapEnd(
+	UPrimitiveComponent* OverlappedComponent,
+	AActor* OtherActor,
+	UPrimitiveComponent* OtherComp,
+	int32 OtherBodyIndex
+)
+{
+	if (!OtherActor->ActorHasTag("Gimmick"))
+		return;
+
+	if (CurrentAbilities.Num() == 0)
+		return;
+
+	for (auto* Ability : CurrentAbilities)
+	{
+		if (!Ability)
+			continue;
+
+		if (Ability->GetAbilityType() == EAbilityType::Pounce)
+		{
+			auto* PounceAbility = static_cast<FPounceAbility*>(Ability);
+			if (auto* GroundObject = Cast<AGroundObject>(OtherActor))
+			{
+				PounceAbility->RemoveFoundObject(GroundObject);
+			}
+		}
 	}
 }

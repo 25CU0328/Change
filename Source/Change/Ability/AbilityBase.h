@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "AbilityType.h"
+#include "AbilityInputType.h"
 #include "Change/MainCharacter.h"
 
 // 能力を定義するクラスの基底クラス
@@ -9,8 +10,12 @@ class FAbilityBase
 {
 public:
 	// コンストラクタ
-	FAbilityBase(AMainCharacter* Owner) 
+	FAbilityBase(
+		AMainCharacter* Owner, 
+		EAbilityInputType InputType
+	) 
 		: MainCharacter(Owner)
+		, ActivateInputType(InputType)
 	{
 
 	}
@@ -41,6 +46,10 @@ public:
 
 	// 能力の種類を取得する
 	EAbilityType GetAbilityType() const { return AbilityType; }
+
+	// 発動するための入力種類を取得する
+	EAbilityInputType GetActivateInputType() const { return ActivateInputType; }
+
 protected:
 	virtual void OnActivate() {}
 	virtual void OnDeactivate() {}
@@ -48,6 +57,7 @@ protected:
 protected:
 	// 能力の種類
 	EAbilityType AbilityType = EAbilityType::None;
+	EAbilityInputType ActivateInputType;
 
 	// 能力の発動時間
 	float ActivateTime = 0;

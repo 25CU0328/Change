@@ -7,8 +7,11 @@
 #include "CollisionQueryParams.h"
 
 // コンストラクタ
-FJumpAbility::FJumpAbility(AMainCharacter* InMainCharacter)
-	: FAbilityBase(InMainCharacter)
+FJumpAbility::FJumpAbility(
+	AMainCharacter* InMainCharacter,
+	EAbilityInputType InputType
+)
+	: FAbilityBase(InMainCharacter, InputType)
 {
 
 }
@@ -80,14 +83,6 @@ void FJumpAbility::OnActivate()
 	) + 10.0f;
 
 	Progress = 0.f;
-
-	UE_LOG(
-		LogTemp, 
-		Warning, 
-		TEXT("Start Jump, (%f, %f, %f) End Jump, (%f, %f, %f)")
-		, Start_Jump.X, Start_Jump.Y, Start_Jump.Z
-		, End_Jump.X, End_Jump.Y, End_Jump.Z
-	);
 }
 
 // 能力解除時の処理

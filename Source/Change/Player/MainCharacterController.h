@@ -70,6 +70,10 @@ private:
 	// 能力使用のIA
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
 	UInputAction* IA_UseDash;
+	
+	// 二番目の能力使用のIA
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
+	UInputAction* IA_SubAbility;
 
 	AMainCharacter* MainCharacter; // プレイヤー
 
@@ -111,6 +115,10 @@ private:
 	// 能力使用ボタンが押されたら呼び出される関数
 	UFUNCTION()
 	void OnIA_UseAbility();
+
+	// 二番目の能力使用ボタンが押されたら呼び出される関数
+	UFUNCTION()
+	void OnIA_SubAbility();
 
 	// 能力使用ボタンが押されたら呼び出される関数
 	UFUNCTION()

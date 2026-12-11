@@ -26,7 +26,9 @@ class CHANGE_API AGroundObject : public AGimmickBase
 public:
 	// 毎フレームの更新処理
 	virtual void Tick(float DeltaTime) override;
-
+	
+	// ギミックの起動
+	void Gimmick();
 protected:
 	// ゲーム開始時の処理
 	void BeginPlay();
@@ -34,8 +36,7 @@ protected:
 	// スプライトを更新する
 	void UpdateState(ObjectState NewState);
 
-	// ギミックの起動
-	void Gimmick();
+
 
 	// 衝突開始時呼び出される
 	void OnOverlapBegin(

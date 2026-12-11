@@ -6,7 +6,10 @@ class FJumpAbility : public FAbilityBase
 {
 public:
 	// コンストラクタ
-	FJumpAbility(AMainCharacter* InMainCharacter);
+	FJumpAbility(
+		AMainCharacter* InMainCharacter,
+		EAbilityInputType InputType
+	);
 	// デストラクタ
 	~FJumpAbility();
 

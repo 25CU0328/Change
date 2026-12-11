@@ -52,6 +52,9 @@ public:
 	// 能力を使用時の処理
 	void UpdateUseAbility();
 
+	// 第二能力を使用時の処理
+	void UseSubAbility();
+
 	// 能力が使用できるかチェック
 	bool UseAbilityCheck();
 
@@ -86,14 +89,15 @@ public:
 	TObjectPtr<UDataTable> AnimalFormDataTable;
 
 	// プレイヤーの状態
-	UPROPERTY(BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(BlueprintReadOnly)
 	EPlayerState CurrentPlayerState;
 
 	// プレイヤーの向き
-	UPROPERTY(BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(BlueprintReadOnly)
 	EPlayerDirection PlayerDirection;
 
 	// 変身時の状態
+	UPROPERTY(BlueprintReadOnly)
 	ETransformState TransformState;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ability")
@@ -130,7 +134,25 @@ private:
 		int32 OtherBodyIndex
 	);
 
+	// 衝突開始時呼び出される
+	UFUNCTION()
+	virtual void OnSearchOverlapBegin(
+		UPrimitiveComponent* OverlappedComponent,
+		AActor* OtherActor,
+		UPrimitiveComponent* OtherComp,
+		int32 OtherBodyIndex,
+		bool bFromSweep,
+		const FHitResult& SweepResult
+	);
 
+	// 衝突終了時呼び出される
+	UFUNCTION()
+	virtual void OnSearchOverlapEnd(
+		UPrimitiveComponent* OverlappedComponent,
+		AActor* OtherActor,
+		UPrimitiveComponent* OtherComp,
+		int32 OtherBodyIndex
+	);
 private:
 	// 移動処理を行うためのコンポーネント
 	TObjectPtr<UCharacterMovementComponent> MovementComponent;
@@ -195,6 +217,9 @@ public:
 
 	// プレイヤーの向きに対応する方向ベクトルを取得する
 	FVector GetForwardVector();
+
+	// 今操作できるギミックを取得する
+	TArray<AGimmickBase*> GetGimmicks() { return Gimmicks; }
 private:
 
 	// プレイヤー状態を更新する
@@ -205,8 +230,8 @@ private:
 
 	// 変身データを適用する
 	void ApplyCharacterFormData();
-	// アビリティを使用時のレイキャスト処理
-	// void UpdateUesAbilityLine();
+	// 能力を生成する
+	void ApplyAbilities();
 
 	// ルームリセット時呼び出されるメソッド
 	void OnRoomReset(const FString& Message);

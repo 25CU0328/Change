@@ -4,9 +4,13 @@
 #include "Components/SphereComponent.h"
 
 // コンストラクタ
-FSearchAbility::FSearchAbility(AMainCharacter* MainCharacter)
-	: FAbilityBase(MainCharacter)
+FSearchAbility::FSearchAbility(
+	AMainCharacter* InMainCharacter,
+	EAbilityInputType InputType
+)
+	: FAbilityBase(InMainCharacter, InputType)
 {
+	AbilityType = EAbilityType::SearchObject;
 	ActivateTime = 2.0f; // 能力発動時間を設定
 	CoolDownTime = 0.0f; // クールダウン時間を設定
 }
@@ -26,6 +30,12 @@ void FSearchAbility::Tick(double DeltaTime)
 	if (!IsActivating())
 		return;
 
+	if (!IsValid(MainCharacter))
+		return;
+
+	if (!IsValid(MainCharacter->InnerSearchSprite))
+		return;
+
 	// 現在のスケールを取得
 	const FVector CurrentScale = MainCharacter->InnerSearchSprite->GetRelativeScale3D();
 	
@@ -41,18 +51,56 @@ void FSearchAbility::Tick(double DeltaTime)
 	MainCharacter->InnerSearchSprite->SetRelativeScale3D(NewScale);
 }
 
+// 見つかったオブジェクトを追加
+void FSearchAbility::AddFoundObject(AGroundObject* NewObject)
+{
+	if (!IsValid(NewObject))
+		return;
+
+	if (FoundObjects.Contains(NewObject))
+		return;
+
+	FoundObjects.Add(NewObject);
+}
+
+// 見つかったオブジェクトを削除
+void FSearchAbility::RemoveFoundObject(AGroundObject* NewObject)
+{
+	if (!IsValid(NewObject))
+		return;
+
+	if (!FoundObjects.Contains(NewObject))
+		return;
+
+	FoundObjects.Remove(NewObject);
+}
+
 // 能力発動時の処理
 void FSearchAbility::OnActivate()
 {
+	// MainCharacterがヌルの場合、処理しない
+	if (!MainCharacter)
+		return;
+
+	// AbilitySpriteとAbilityColliderがヌルの場合、処理しない
+	if (!MainCharacter->InnerSearchSprite ||
+		!MainCharacter->OuterSearchSprite ||
+		!MainCharacter->SearchCollider)
+	{
+		return;
+	}
+
 	// 画像の表示とコリジョンの有効化
 	MainCharacter->OuterSearchSprite->SetVisibility(true);
 	MainCharacter->InnerSearchSprite->SetVisibility(true);
 
-	MainCharacter->SearchCollider->SetActive(true);
+	MainCharacter->SearchCollider->SetCollisionEnabled(
+		ECollisionEnabled::QueryOnly
+	);
+	
 
 	// コライダーとスプライトのスケール設定
 	MainCharacter->SearchCollider->SetRelativeScale3D(TargetScale);
-
 	MainCharacter->InnerSearchSprite->SetRelativeScale3D(InitialScale);
 	MainCharacter->OuterSearchSprite->SetRelativeScale3D(TargetScale);
 
@@ -88,5 +136,7 @@ void FSearchAbility::OnDeactivate()
 	// 画像の非表示とコリジョンの無効化
 	MainCharacter->OuterSearchSprite->SetVisibility(false);
 	MainCharacter->InnerSearchSprite->SetVisibility(false);
-	MainCharacter->SearchCollider->SetActive(false);
+	MainCharacter->SearchCollider->SetCollisionEnabled(
+		ECollisionEnabled::NoCollision
+	);
 }

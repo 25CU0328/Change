@@ -11,7 +11,7 @@ void FAbilityBase::Tick(double DeltaTime)
             0.0f
         );
 
-        // 限時能力自動結束
+        // 時間切れ
         if (ActivateCounter <= 0.0f)
         {
             Deactivate();
