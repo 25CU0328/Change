@@ -7,6 +7,8 @@
 
 #include "Kismet/GameplayStatics.h" 
 #include "Change/Event/GameEventSubsystem.h"
+
+#include "Change/CollisionType.h"
 // 毎フレームの更新処理
 void AWaterway::Tick(float DeltaTime)
 {
@@ -18,10 +20,9 @@ void AWaterway::Tick(float DeltaTime)
 	if(pChara)
 	{
 		if(pChara->GetTransformState() != ETransformState::Elephant 
-			&& !pChara->IsUsingAbility()
+			&& !pChara->IsUsingAbilityWithType(EAbilityType::Jump)
 		)
 		{
-
 			auto EventSystem = UGameplayStatics::GetGameInstance(GetWorld())->GetSubsystem<UGameEventSubsystem>();
 			EventSystem->SendEvent(EGameEvent::PlayerRespawn, "");
 		}
@@ -39,6 +40,10 @@ void AWaterway::OnOverlapBegin(
 )
 {
 	if (!OtherActor)return;
+
+	ECollisionChannel ObjectType = OtherComp->GetCollisionObjectType();
+	if (ObjectType == static_cast<ECollisionChannel>(ECollisionType::Gimmick))
+		return;
 
 	if (OtherActor->ActorHasTag("Player"))
 	{
