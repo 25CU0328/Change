@@ -383,6 +383,7 @@ void AMainCharacter::ApplyAbilities()
 
 	case ETransformState::Rabbit:
 		CurrentAbilities.Add(new FJumpAbility(this, EAbilityInputType::MainAbility));
+		CurrentAbilities.Add(new FDigAbility(this, EAbilityInputType::SubAbility));
 		break;
 
 	case ETransformState::Elephant:
@@ -393,6 +394,7 @@ void AMainCharacter::ApplyAbilities()
 
 	case ETransformState::Fox:
 		CurrentAbilities.Add(new FSearchAbility(this, EAbilityInputType::MainAbility));
+		CurrentAbilities.Add(new FDigAbility(this, EAbilityInputType::SubAbility));
 		CurrentAbilities.Add(new FPounceAbility(this, EAbilityInputType::SubAbility));
 		break;
 
