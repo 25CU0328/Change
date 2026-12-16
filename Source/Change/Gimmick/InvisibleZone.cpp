@@ -5,6 +5,9 @@
 
 #include "Kismet/GameplayStatics.h" 
 #include "Change/Event/GameEventSubsystem.h"
+
+#include "Change/CollisionType.h"
+
 // Sets default values
 AInvisibleZone::AInvisibleZone()
 {
@@ -66,21 +69,6 @@ void AInvisibleZone::BeginPlay()
 		0,
 		MaskMaterialInstance
 	);
-
-	/*Tilemap = GetComponentByClass<UPaperTileMapComponent>();
-	if (Tilemap)
-	{
-		UE_LOG(
-			LogTemp,
-			Warning,
-			TEXT("Tilemap Get Successfully")
-		);
-
-		Tilemap->SetMaterial(
-			0,
-			MaskMaterialInstance
-		);
-	}*/
 }
 
 // 毎フレーム呼ばれる処理
@@ -143,11 +131,15 @@ void AInvisibleZone::OnOverlapBegin(
 		return;
 	}
 
+	ECollisionChannel ObjectType = OtherComp->GetCollisionObjectType();
+	if (ObjectType == static_cast<ECollisionChannel>(ECollisionType::Gimmick))
+		return;
+
 	// 効果を適応する
-	/*MaskMaterialInstance->SetScalarParameterValue(
+	MaskMaterialInstance->SetScalarParameterValue(
 		TEXT("IsApplyEffect"),
 		1.0f
-	);*/
+	);
 }
 
 // 離れ始めた時に呼ばれるイベント関数
@@ -164,9 +156,13 @@ void AInvisibleZone::OnOverlapEnd(
 		return;
 	}
 
+	ECollisionChannel ObjectType = OtherComp->GetCollisionObjectType();
+	if (ObjectType == static_cast<ECollisionChannel>(ECollisionType::Gimmick))
+		return;
+
 	// 効果を適応しない
-	/*MaskMaterialInstance->SetScalarParameterValue(
+	MaskMaterialInstance->SetScalarParameterValue(
 		TEXT("IsApplyEffect"),
 		0.0f
-	);*/
+	);
 }
