@@ -42,7 +42,7 @@ void FSearchAbility::Tick(double DeltaTime)
 	// 新しいスケールを補間して計算
 	const FVector NewScale = FMath::VInterpTo(
 		CurrentScale,
-		TargetScale,
+		SpriteTargetScale,
 		DeltaTime,
 		ScaleInterpSpeed
 	);
@@ -100,12 +100,13 @@ void FSearchAbility::OnActivate()
 	
 
 	// コライダーとスプライトのスケール設定
-	MainCharacter->SearchCollider->SetRelativeScale3D(TargetScale);
-	MainCharacter->InnerSearchSprite->SetRelativeScale3D(InitialScale);
-	MainCharacter->OuterSearchSprite->SetRelativeScale3D(TargetScale);
-
+	MainCharacter->SearchCollider->SetRelativeScale3D(ColliderTargetScale);
+	
+	// 大きめの円のスケール設定
+	MainCharacter->OuterSearchSprite->SetRelativeScale3D(SpriteTargetScale);
+	
 	// スケール補間速度を設定する
-	ScaleInterpSpeed = (TargetScale.X - InitialScale.X) / ActivateTime;
+	ScaleInterpSpeed = (SpriteTargetScale.X - SpriteInitScale.X) / ActivateTime;
 }
 
 // 能力解除時の処理
@@ -123,15 +124,9 @@ void FSearchAbility::OnDeactivate()
 		return;
 	}
 
-	MainCharacter->SearchCollider->SetRelativeScale3D(
-		FVector(1.0f, 1.0f, 1.0f)
-	);
-	MainCharacter->InnerSearchSprite->SetRelativeScale3D(
-		FVector(1.0f, 1.0f, 1.0f)
-	);
-	MainCharacter->OuterSearchSprite->SetRelativeScale3D(
-		FVector(1.0f, 1.0f, 1.0f)
-	);
+	MainCharacter->SearchCollider->SetRelativeScale3D(CollliderInitScale);
+	MainCharacter->InnerSearchSprite->SetRelativeScale3D(SpriteInitScale);
+	MainCharacter->OuterSearchSprite->SetRelativeScale3D(SpriteInitScale);
 
 	// 画像の非表示とコリジョンの無効化
 	MainCharacter->OuterSearchSprite->SetVisibility(false);
