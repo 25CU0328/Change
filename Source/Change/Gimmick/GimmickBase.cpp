@@ -79,6 +79,12 @@ bool AGimmickBase::IsAnimalcheck(ETransformState etrasnformstate)
 	return false;
 }
 
+//　対象の能力かどうかチェック
+bool AGimmickBase::IsAbliltycheck(EAbilityType eabilitytype)
+{
+	return false;
+}
+
 // 能力使用しているか
 void AGimmickBase::IsUseAbility(bool useing)
 {
