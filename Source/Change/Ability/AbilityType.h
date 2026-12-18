@@ -13,4 +13,6 @@ enum class EAbilityType : uint8
 	Dig,
 	SearchObject,
 	Pounce,
+	Suction,
+	Shot,
 };

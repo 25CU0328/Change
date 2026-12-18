@@ -37,6 +37,9 @@ protected:
 		int32 OtherBodyIndex
 	)override;;
 
+	// 対象の動物かどうかチェック
+	virtual bool IsAnimalcheck(ETransformState etrasnformstate)override;
+
 public:
 	// ギミックの能力
 	virtual void Gimmick()override;

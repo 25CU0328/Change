@@ -15,13 +15,13 @@ void AVineWall::Tick(float DeltaTime)
 // 対象の動物かどうかチェック
 bool AVineWall::IsAnimalcheck(ETransformState etrasnformstate)
 {
-	bool check = false;
-	// 合っているならtrueにする
-	if (etrasnformstate == ETransformState::Boar)
-	{
-		check = true;
-	}
-	return check;
+	return etrasnformstate == ETransformState::Boar;
+}
+
+// 対象の動物かどうかチェック
+bool AVineWall::IsAbliltycheck(EAbilityType eabilitytype)
+{
+	return eabilitytype == EAbilityType::Shot;
 }
 
 // ギミックの能力

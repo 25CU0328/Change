@@ -6,6 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "Change/Event/EGameEvent.h"
 #include "Change/ETransformState.h"
+#include "Change/Ability/AbilityType.h"
 
 #include "GimmickBase.generated.h"
 
@@ -59,6 +60,9 @@ protected:
 public:
 	// 対象の動物かどうかチェック
 	virtual bool IsAnimalcheck(ETransformState etrasnformstate);
+
+	//　対象の能力かどうかチェック
+	virtual bool IsAbliltycheck(EAbilityType eabilitytype);
 
 	// ギミックの能力
 	virtual void Gimmick();
