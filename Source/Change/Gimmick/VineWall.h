@@ -20,6 +20,8 @@ public:
 
 	// 対象の動物かどうかチェック
 	bool IsAnimalcheck(ETransformState etrasnformstate)override;
+	//　対象の能力かどうかチェック
+	bool IsAbliltycheck(EAbilityType eabilitytype)override;
 
 private:
 

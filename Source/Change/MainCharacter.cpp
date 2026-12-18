@@ -29,6 +29,8 @@
 #include "Ability/JumpAbility.h"
 #include "Ability/DigAbility.h"
 #include "Ability/PounceAbility.h"
+#include "Ability/SuctionAbility.h"
+#include "Ability/ShotAbility.h"
 
 // イベントを受けるためにインクルード
 #include "Change/Event/GameEventSubsystem.h"
@@ -50,6 +52,7 @@ AMainCharacter::AMainCharacter()
 	, bDive(false)
 	, bDiving(false)
 	, bDiveset(false)
+	, bHaveWater(false)
 	, StartDive(0.f,0.f,0.f)
 	, EndDive(0.f, 0.f, 0.f)
 {
@@ -90,6 +93,12 @@ void AMainCharacter::BeginPlay()
 		this, &AMainCharacter::OnSearchOverlapEnd
 	);
 
+	WaterCollider = FindComponentByClass<USphereComponent>();
+	WaterCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	WaterCollider->OnComponentBeginOverlap.AddDynamic(
+		this, &AMainCharacter::OnWaterOverlapBegin
+	);
+
 	TArray<UPaperSpriteComponent*> SpriteComponents;
 	GetComponents<UPaperSpriteComponent>(SpriteComponents);
 	for (UPaperSpriteComponent* Component : SpriteComponents)
@@ -101,6 +110,10 @@ void AMainCharacter::BeginPlay()
 		else if (Component->ComponentHasTag(TEXT("AbilitySprite2")))
 		{
 			InnerSearchSprite = Component;
+		}
+		else if (Component->ComponentHasTag(TEXT("AbilitySprite3")))
+		{
+			WaterSprite = Component;
 		}
 	}
 
@@ -120,7 +133,7 @@ void AMainCharacter::BeginPlay()
 		this, &AMainCharacter::OnOverlapEnd
 	);
 
-
+	
 	// 各状態の初期化
 	InitPlayerStatus();
 
@@ -387,6 +400,8 @@ void AMainCharacter::ApplyAbilities()
 		break;
 
 	case ETransformState::Elephant:
+		CurrentAbilities.Add(new FSuctionAbility(this, EAbilityInputType::MainAbility));
+		CurrentAbilities.Add(new FShotAbility(this, EAbilityInputType::SubAbility));
 		break;
 
 	case ETransformState::Owl:
@@ -404,7 +419,7 @@ void AMainCharacter::ApplyAbilities()
 // 変身状態を設定する
 void AMainCharacter::SetTransformState(ETransformState NewState)
 {
-	if (bIsPushingStone || bDiving)
+	if (bIsPushingStone || bDiving || bHaveWater)
 		return;
 
 	// すでに能力を使用中の場合は変身できない
@@ -432,6 +447,7 @@ void AMainCharacter::UpdateUseAbility()
 			{
 				if (Ability->GetActivateInputType() == EAbilityInputType::MainAbility)
 				{
+					
 					Ability->Activate();
 				}
 			}
@@ -449,7 +465,16 @@ void AMainCharacter::UpdateUseAbility()
 	{
 		if (UseAbilityCheck())
 		{
-			Diving();
+			if (CurrentAbilities.Num() > 0)
+			{
+				for (auto* Ability : CurrentAbilities)
+				{
+					if (Ability->GetActivateInputType() == EAbilityInputType::MainAbility)
+					{
+						Ability->Activate();
+					}
+				}
+			}
 		}
 	}
 	else if(TransformState == ETransformState::Fox)
@@ -504,12 +529,10 @@ bool AMainCharacter::UseAbilityCheck()
 		//レイの始点はActorの位置
 		FVector Start = GetActorLocation();
 		//レイの終点はActorから前方向の一定距離
-		FVector End = GetActorLocation() + ForwardVector * 50.f;
+		FVector End = GetActorLocation() + ForwardVector * 70.f;
 
 		//デバッグ確認用のラインを描画
-		// DrawDebugLine(GetWorld(), Start, End, FColor::Green, false, 5.0f);
-
-		End.Y = Start.Y;
+		DrawDebugLine(GetWorld(), Start, End, FColor::Green, false, 5.0f);
 
 		//コリジョン判定で無視する項目を指定（今回はこのActor自分自身。thisポインタで指定）
 		FCollisionQueryParams CollisionParams;
@@ -866,6 +889,36 @@ void AMainCharacter::OnSearchOverlapEnd(
 			{
 				PounceAbility->RemoveFoundObject(GroundObject);
 			}
+		}
+	}
+}
+
+// 衝突開始時呼び出される
+void AMainCharacter::OnWaterOverlapBegin(
+	UPrimitiveComponent* OverlappedComponent,
+	AActor* OtherActor,
+	UPrimitiveComponent* OtherComp,
+	int32 OtherBodyIndex,
+	bool bFromSweep,
+	const FHitResult& SweepResult
+)
+{
+	if (!OtherActor->ActorHasTag("Gimmick"))
+		return;
+
+	if (CurrentAbilities.Num() == 0)
+		return;
+
+	for (auto* Ability : CurrentAbilities)
+	{
+		if (!Ability)
+			continue;
+
+		AGimmickBase* pLiftObject = Cast<AGimmickBase>(OtherActor);
+		float Check = pLiftObject->IsAbliltycheck(Ability->GetAbilityType());
+		if (Check)
+		{
+			pLiftObject->Gimmick();
 		}
 	}
 }

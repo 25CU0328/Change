@@ -47,6 +47,18 @@ void AWater::OnOverlapEnd(
 	IsUesAbility = false;
 }
 
+// 対象の動物かどうかチェック
+bool AWater::IsAnimalcheck(ETransformState etrasnformstate)
+{
+	bool chack = false;
+
+	if (etrasnformstate == ETransformState::Elephant)
+	{
+		chack = true;
+	}
+	return chack;
+}
+
 // ギミックの能力
 void AWater::Gimmick()
 {
