@@ -1,4 +1,4 @@
-ï»¿// Fill out your copyright notice in the Description page of Project Settings.
+// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "InvisibleZone.h"
@@ -19,13 +19,13 @@ AInvisibleZone::AInvisibleZone()
 	);
 	SetRootComponent(RootSceneComponent);
 
-	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®ä½œæˆ
+	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[‚Ìì¬
 	BoxComponent = CreateDefaultSubobject<UBoxComponent>(
 		TEXT("BoxComponent")
 	);
 	BoxComponent->SetupAttachment(RootSceneComponent);
 
-	// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®ä½œæˆ
+	// ƒXƒvƒ‰ƒCƒgƒRƒ“ƒ|[ƒlƒ“ƒg‚Ìì¬
 	SpriteComponent = CreateDefaultSubobject<UPaperSpriteComponent>(
 		TEXT("SpriteComponent")
 	);
@@ -38,12 +38,12 @@ AInvisibleZone::AInvisibleZone()
 void AInvisibleZone::BeginPlay()
 {
 	Super::BeginPlay();
-	// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®è¡çªè¨­å®š
+	// ƒXƒvƒ‰ƒCƒgƒRƒ“ƒ|[ƒlƒ“ƒg‚ÌÕ“Ëİ’è
 	SpriteComponent->SetCollisionEnabled(
 		ECollisionEnabled::NoCollision
 	);
 
-	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®è¡çªè¨­å®š
+	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[‚ÌÕ“Ëİ’è
 	BoxComponent->SetCollisionEnabled(
 		ECollisionEnabled::QueryOnly
 	);
@@ -56,7 +56,7 @@ void AInvisibleZone::BeginPlay()
 		&AInvisibleZone::OnOverlapEnd
 	);
 
-	// ãƒã‚¹ã‚¯ãƒãƒ†ãƒªã‚¢ãƒ«ã®ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’ä½œæˆã™ã‚‹
+	// ƒ}ƒXƒNƒ}ƒeƒŠƒAƒ‹‚ÌƒCƒ“ƒXƒ^ƒ“ƒX‚ğì¬‚·‚é
 	MaskMaterialInstance = UMaterialInstanceDynamic::Create(
 		MaskMaterial,
 		this
@@ -75,9 +75,11 @@ void AInvisibleZone::BeginPlay()
 	bIsDetectedBySearchAbility = false;
 
 	bIsApplyEffect = false;
+
+	bIsPlayerInside = false;
 }
 
-// æ¯ãƒ•ãƒ¬ãƒ¼ãƒ å‘¼ã°ã‚Œã‚‹å‡¦ç†
+// –ˆƒtƒŒ[ƒ€ŒÄ‚Î‚ê‚éˆ—
 void AInvisibleZone::Tick(float DeltaTime)
 {
 	if (MainCharacter)
@@ -85,17 +87,19 @@ void AInvisibleZone::Tick(float DeltaTime)
 		if (!bIsApplyEffect)
 			return;
 
-		MaskMaterialInstance->SetVectorParameterValue(
-			TEXT("PlayerLocation"),
-			FVector4(
-				MainCharacter->GetActorLocation().X,
-				MainCharacter->GetActorLocation().Y,
-				MainCharacter->GetActorLocation().Z,
-				1.0f
-			)
-		);
-
-		// åŠ¹æœé©ç”¨ä¸­ã‹ã¤ã‚«ã‚¦ãƒ³ãƒˆãƒ€ã‚¦ãƒ³ä¸­
+		if (bIsPlayerInside) 
+		{
+			MaskMaterialInstance->SetVectorParameterValue(
+				TEXT("PlayerLocation"),
+				FVector4(
+					MainCharacter->GetActorLocation().X,
+					MainCharacter->GetActorLocation().Y,
+					MainCharacter->GetActorLocation().Z,
+					1.0f
+				)
+			);
+		}
+		// Œø‰Ê“K—p’†‚©‚ÂƒJƒEƒ“ƒgƒ_ƒEƒ“’†
 		if (revealCounter > 0.0f)
 		{
 			revealCounter = FMath::Max(
@@ -103,7 +107,7 @@ void AInvisibleZone::Tick(float DeltaTime)
 				revealCounter - DeltaTime
 			);
 
-			// ã‚«ã‚¦ãƒ³ã‚¿ãƒ¼ãŒ0ã«ãªã£ãŸã‚‰è§£é™¤
+			// ƒJƒEƒ“ƒ^[‚ª0‚É‚È‚Á‚½‚ç‰ğœ
 			if (revealCounter <= 0.0f)
 			{
 				MaskMaterialInstance->SetScalarParameterValue(
@@ -123,7 +127,7 @@ void AInvisibleZone::Tick(float DeltaTime)
 	}
 }
 
-// æ¥è§¦ã—å§‹ã‚ãŸæ™‚ã«å‘¼ã°ã‚Œã‚‹ã‚¤ãƒ™ãƒ³ãƒˆé–¢æ•°
+// ÚG‚µn‚ß‚½‚ÉŒÄ‚Î‚ê‚éƒCƒxƒ“ƒgŠÖ”
 UFUNCTION()
 void AInvisibleZone::OnOverlapBegin(
 	UPrimitiveComponent* OverlappedComp,
@@ -142,11 +146,9 @@ void AInvisibleZone::OnOverlapBegin(
 	ECollisionChannel ObjectType = OtherComp->GetCollisionObjectType();
 	if (ObjectType == static_cast<ECollisionChannel>(ECollisionType::Gimmick))
 	{
-		// æ¢çŸ¥èƒ½åŠ›ã‚’ä½¿ç”¨ã—ã¦ãªã„å ´åˆå‡¦ç†ã—ãªã„
+		// ’T’m”\—Í‚ğg—p‚µ‚Ä‚È‚¢ê‡ˆ—‚µ‚È‚¢
 		if (!MainCharacter->IsUsingAbilityWithType(EAbilityType::SearchObject))
 			return;
-
-		UE_LOG(LogTemp, Warning, TEXT("æ¢çŸ¥èƒ½åŠ›ã«å¯ŸçŸ¥ã•ã‚ŒãŸï¼"));
 
 		MaskMaterialInstance->SetScalarParameterValue(
 			TEXT("DisplayRange"),
@@ -168,11 +170,9 @@ void AInvisibleZone::OnOverlapBegin(
 			TEXT("DisplayRange"),
 			NormalDisplayRange * TileSize
 		);
-
-		UE_LOG(LogTemp, Warning, TEXT("æ™®é€šã®è¡¨ç¤ºç¯„å›²ï¼"));
 	}
 
-	// ã‚°ãƒ©ãƒ‡ãƒ¼ã‚·ãƒ§ãƒ³ã®ç¯„å›²ã‚’è¨­å®šã™ã‚‹
+	// ƒOƒ‰ƒf[ƒVƒ‡ƒ“‚Ì”ÍˆÍ‚ğİ’è‚·‚é
 	MaskMaterialInstance->SetScalarParameterValue(
 		TEXT("GradationRange"),
 		GradationRange * TileSize
@@ -182,14 +182,15 @@ void AInvisibleZone::OnOverlapBegin(
 
 	bIsApplyEffect = true;
 
-	// åŠ¹æœã‚’é©å¿œã™ã‚‹
+	bIsPlayerInside = true;
+	// Œø‰Ê‚ğ“K‰‚·‚é
 	MaskMaterialInstance->SetScalarParameterValue(
 		TEXT("IsApplyEffect"),
 		1.0f
 	);
 }
 
-// é›¢ã‚Œå§‹ã‚ãŸæ™‚ã«å‘¼ã°ã‚Œã‚‹ã‚¤ãƒ™ãƒ³ãƒˆé–¢æ•°
+// —£‚ên‚ß‚½‚ÉŒÄ‚Î‚ê‚éƒCƒxƒ“ƒgŠÖ”
 UFUNCTION()
 void AInvisibleZone::OnOverlapEnd(
 	UPrimitiveComponent* OverlappedComp,
@@ -206,13 +207,15 @@ void AInvisibleZone::OnOverlapEnd(
 	ECollisionChannel ObjectType = OtherComp->GetCollisionObjectType();
 	if (ObjectType == static_cast<ECollisionChannel>(ECollisionType::Gimmick))
 	{
-		// æ¢çŸ¥èƒ½åŠ›ã§å¯ŸçŸ¥ã•ã‚Œã¦ã„ãªã£ã‹ãŸå ´åˆã¯å‡¦ç†ã—ãªã„
+		// ’T’m”\—Í‚Å@’m‚³‚ê‚Ä‚¢‚È‚Á‚©‚½ê‡‚Íˆ—‚µ‚È‚¢
 		if (!bIsDetectedBySearchAbility)
 			return;
 
 		bIsDetectedBySearchAbility = false;
 	}
 	
-	// è¡¨ç¤ºæ™‚é–“ã®ã‚«ã‚¦ãƒ³ãƒˆãƒ€ã‚¦ãƒ³
+	// •\¦ŠÔ‚ÌƒJƒEƒ“ƒgƒ_ƒEƒ“
 	revealCounter = revealTime;
+
+	bIsPlayerInside = false;
 }
