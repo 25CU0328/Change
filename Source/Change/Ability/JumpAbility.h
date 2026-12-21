@@ -1,17 +1,15 @@
 ﻿#pragma once
 
 #include "AbilityBase.h"
+#include "JumpAbility.generated.h"
 
-class FJumpAbility : public FAbilityBase
+UCLASS()
+class CHANGE_API UJumpAbility : public UAbilityBase
 {
+	GENERATED_BODY()
+
 public:
-	// コンストラクタ
-	FJumpAbility(
-		AMainCharacter* InMainCharacter,
-		EAbilityInputType InputType
-	);
-	// デストラクタ
-	~FJumpAbility();
+	UJumpAbility();
 
 	// 毎フレームの更新処理
 	void Tick(double DeltaTime) override;

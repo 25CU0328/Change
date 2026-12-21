@@ -1,27 +1,35 @@
-
+﻿
 #include "ShotAbility.h"
-#include "PaperSpriteComponent.h"
 #include "Components/SphereComponent.h"
 
 // コンストラクタ
-FShotAbility::FShotAbility(
-	AMainCharacter* InMainCharacter,
-	EAbilityInputType InputType
-)
-	:FAbilityBase(InMainCharacter, InputType)
-	,mTimer(0.f)
+UShotAbility::UShotAbility()
 {
+	mTimer = 0.0f;
 	AbilityType = EAbilityType::Shot;
 }
 
-// デストラクタ
-FShotAbility::~FShotAbility()
+// 初期化処理
+void UShotAbility::Initialize(AMainCharacter* Owner, EAbilityInputType InputType)
 {
+	Super::Initialize(Owner, InputType);
 
+	WaterSpriteComponent = Owner->GetAbilitySpriteComponent();
+	WaterSprite = Owner->GetSprite("WaterSprite");
+
+	WaterSpriteComponent->SetSprite(WaterSprite);
+}
+
+// 終了時処理
+void UShotAbility::Terminate()
+{
+	Super::Terminate();
+
+	MainCharacter->ResetAbilitySpriteComponent(WaterSpriteComponent);
 }
 
 // 毎フレームの更新処理
-void FShotAbility::Tick(double DeltaTime)
+void UShotAbility::Tick(double DeltaTime)
 {
 	// MainCharacterがヌルの場合、処理しない
 	if (!MainCharacter)
@@ -39,7 +47,7 @@ void FShotAbility::Tick(double DeltaTime)
 }
 
 // 能力発動時の処理
-void FShotAbility::OnActivate()
+void UShotAbility::OnActivate()
 {
 	// MainCharacterがヌルの場合、処理しない
 	if (!MainCharacter)
@@ -54,7 +62,7 @@ void FShotAbility::OnActivate()
 		
 
 	// スプライトコライダーがヌルの場合、処理しない
-	if (!MainCharacter->WaterSprite ||
+	if (!WaterSpriteComponent ||
 		!MainCharacter->WaterCollider)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Not Water2!!"));
@@ -63,8 +71,8 @@ void FShotAbility::OnActivate()
 
 	FVector ForwardVector = MainCharacter->GetForwardVector();
 
-	MainCharacter->WaterSprite->SetVisibility(true);
-	MainCharacter->WaterSprite->SetRelativeScale3D(
+	WaterSpriteComponent->SetVisibility(true);
+	WaterSpriteComponent->SetRelativeScale3D(
 		FVector(0.1f, 0.1f, 0.1f)
 	);
 	MainCharacter->WaterCollider->SetRelativeScale3D(
@@ -73,7 +81,7 @@ void FShotAbility::OnActivate()
 	MainCharacter->WaterCollider->SetCollisionEnabled(
 		ECollisionEnabled::QueryOnly
 	);
-	MainCharacter->WaterSprite->SetRelativeLocation(
+	WaterSpriteComponent->SetRelativeLocation(
 		FVector(50.0f * ForwardVector.X, 1.0f, 1.0f)
 	);
 	MainCharacter->WaterCollider->SetRelativeLocation(
@@ -86,13 +94,16 @@ void FShotAbility::OnActivate()
 }
 
 // 能力解除時の処理
-void FShotAbility::OnDeactivate()
+void UShotAbility::OnDeactivate()
 {
 	// MainCharacterがヌルの場合、処理しない
 	if (!MainCharacter)
 		return;
 
-	MainCharacter->WaterSprite->SetVisibility(false);
+	if (!WaterSpriteComponent)
+		return;
+
+	WaterSpriteComponent->SetVisibility(false);
 	MainCharacter->WaterCollider->SetCollisionEnabled(
 		ECollisionEnabled::NoCollision
 	);

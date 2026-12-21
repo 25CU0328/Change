@@ -1,27 +1,16 @@
-
+﻿
 #include "SuctionAbility.h"
-#include "PaperSpriteComponent.h"
 #include "Components/SphereComponent.h"
 
 // コンストラクタ
-FSuctionAbility::FSuctionAbility(
-	AMainCharacter* InMainCharacter,
-	EAbilityInputType InputType
-)
-	:FAbilityBase(InMainCharacter, InputType)
-	,mTimer(0.f)
+USuctionAbility::USuctionAbility()
+	: mTimer(0.f)
 {
-
-}
-
-// デストラクタ
-FSuctionAbility::~FSuctionAbility()
-{
-
+	AbilityType = EAbilityType::Suction;
 }
 
 // 毎フレームの更新処理
-void FSuctionAbility::Tick(double DeltaTime)
+void USuctionAbility::Tick(double DeltaTime)
 {
 	// MainCharacterがヌルの場合、処理しない
 	if (!MainCharacter)
@@ -44,7 +33,7 @@ void FSuctionAbility::Tick(double DeltaTime)
 }
 
 // 能力発動時の処理
-void FSuctionAbility::OnActivate()
+void USuctionAbility::OnActivate()
 {
 	// MainCharacterがヌルの場合、処理しない
 	if (!MainCharacter)
@@ -56,7 +45,7 @@ void FSuctionAbility::OnActivate()
 }
 
 // 能力解除時の処理
-void FSuctionAbility::OnDeactivate()
+void USuctionAbility::OnDeactivate()
 {
 	// MainCharacterがヌルの場合、処理しない
 	if (!MainCharacter)

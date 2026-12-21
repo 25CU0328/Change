@@ -4,23 +4,27 @@
 #include "AbilityType.h"
 #include "AbilityInputType.h"
 #include "Change/MainCharacter.h"
+#include "PaperSpriteComponent.h"
+#include "AbilityBase.generated.h"
 
 // 能力を定義するクラスの基底クラス
-class FAbilityBase
+UCLASS(Abstract)
+class CHANGE_API UAbilityBase : public UObject
 {
-public:
-	// コンストラクタ
-	FAbilityBase(
-		AMainCharacter* Owner, 
-		EAbilityInputType InputType
-	) 
-		: MainCharacter(Owner)
-		, ActivateInputType(InputType)
-	{
+	GENERATED_BODY()
 
+public:
+	UAbilityBase();
+
+	// 初期化処理
+	virtual void Initialize(AMainCharacter* Owner, EAbilityInputType InputType)
+	{
+		MainCharacter = Owner;
+		ActivateInputType = InputType;
 	}
-	// デストラクタ
-	~FAbilityBase(){}
+
+	// 終了時処理
+	virtual void Terminate(){}
 
 	// 毎フレーム更新する処理
 	virtual void Tick(double DeltaTime);
@@ -67,12 +71,11 @@ protected:
 	bool bIsActivating = false;
 
 	// 所有者
+	UPROPERTY()
 	AMainCharacter* MainCharacter;
 private:
 	// 能力発動のカウンター
 	float ActivateCounter = 0;
 	// クールダウンのカウンター
 	float CoolDownCounter = 0;
-	
-	
 };
