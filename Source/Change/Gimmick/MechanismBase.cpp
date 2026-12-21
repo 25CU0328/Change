@@ -51,6 +51,7 @@ void AMechanismBase::BeginPlay()
 	}
 
 	BoxComponent = GetComponentByClass<UBoxComponent>();
+	BoxComponent->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 }
 
 // 起動イベントを受け取ったら
