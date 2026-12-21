@@ -6,7 +6,7 @@
 
 // イベントを発送するためにインクルード
 #include "Change/Event/GameEventSubsystem.h"
-
+#include "Change/CollisionType.h"
 // コンストラクタ
 AEventTrigger::AEventTrigger()
 {
@@ -52,6 +52,9 @@ void AEventTrigger::OnOverlapBegin(
 	{
 		return;
 	}
+	ECollisionChannel ObjectType = OtherComp->GetCollisionObjectType();
+	if (ObjectType == static_cast<ECollisionChannel>(ECollisionType::Gimmick))
+		return;
 
 	// イベントが設定されてない場合は処理しない
 	if (TriggerEnterEvent == EGameEvent::None)
@@ -76,6 +79,10 @@ void AEventTrigger::OnOverlapEnd(
 	{
 		return;
 	}
+
+	ECollisionChannel ObjectType = OtherComp->GetCollisionObjectType();
+	if (ObjectType == static_cast<ECollisionChannel>(ECollisionType::Gimmick))
+		return;
 
 	// イベントが設定されてない場合は処理しない
 	if (TriggerExitEvent == EGameEvent::None)
