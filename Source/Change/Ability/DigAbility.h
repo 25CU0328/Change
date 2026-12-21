@@ -1,17 +1,15 @@
 ﻿#pragma once
 
 #include "AbilityBase.h"
+#include "DigAbility.generated.h"
 
-class FDigAbility : public FAbilityBase
+UCLASS()
+class CHANGE_API UDigAbility : public UAbilityBase
 {
+	GENERATED_BODY()
+
 public:
-	// コンストラクタ
-	FDigAbility(
-		AMainCharacter* InMainCharacter,
-		EAbilityInputType InputType
-	);
-	// デストラクタ
-	~FDigAbility();
+	UDigAbility();
 
 	// 毎フレームの更新処理
 	void Tick(double DeltaTime) override;

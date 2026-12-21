@@ -18,14 +18,30 @@
 class UPaperZDAnimInstance;
 class UPaperZDAnimationComponent;
 class UPaperSpriteComponent;
+class UPaperSprite;
 
 class USphereComponent;
 class UCapsuleComponent;
-class FAbilityBase;
+class UAbilityBase;
+
+USTRUCT(BlueprintType)
+struct FAbilitySpritePair
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TObjectPtr<UPaperSpriteComponent> SpriteComponent;
+
+	UPROPERTY()
+	bool bIsInUse = false;
+};
+
 UCLASS()
 class CHANGE_API AMainCharacter : public ACharacter
 {
 	GENERATED_BODY()
+
+	friend class UAbilityBase;
 
 public:
 	// コンストラクタ
@@ -79,6 +95,14 @@ public:
 	// 突撃中の処理
 	void UpdateCharge();
 
+	// 利用できる能力スプライトコンポネントを取得する
+	UPaperSpriteComponent* GetAbilitySpriteComponent();
+
+	// 利用しているスプライトコンポネントを解放する
+	void ResetAbilitySpriteComponent(UPaperSpriteComponent* ResetTarget);
+
+	// 名前に対応するスプライトを取得する
+	UPaperSprite* GetSprite(const FString& SpriteName);
 public:
 	// アニメションをコントロールするコンポネント
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Animation")
@@ -105,18 +129,23 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ability")
 	TObjectPtr<USphereComponent> WaterCollider;
 
+	// スプライトを保存・取得するためのマップ
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TMap<FString,TObjectPtr<UPaperSprite>> SpriteMap;
+
+	// 能力を表現するためのスプライトを保存するペア
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ability")
-	TObjectPtr<UPaperSpriteComponent> InnerSearchSprite;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ability")
-	TObjectPtr<UPaperSpriteComponent> OuterSearchSprite;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ability")
-	TObjectPtr<UPaperSpriteComponent> WaterSprite;
+	TArray<FAbilitySpritePair> AbilitySpritePairs;
 private:
 	// 
-	TArray<FAbilityBase*> CurrentAbilities;
+	UPROPERTY()
+	TArray<UAbilityBase*> CurrentAbilities;
 
 	// 
 	TArray<AGimmickBase*> Gimmicks;
+private:
+	
+
 private:
 	// 衝突開始時呼び出される
 	UFUNCTION()

@@ -2,16 +2,21 @@
 
 #include "AbilityBase.h"
 #include "Change/Gimmick/GroundObject.h"
-class FSearchAbility : public FAbilityBase
+#include "PaperSpriteComponent.h"
+#include "SearchAbility.generated.h"
+
+UCLASS()
+class CHANGE_API USearchAbility : public UAbilityBase
 {
+	GENERATED_BODY()
+
 public:
-	// コンストラクタ
-	FSearchAbility(
-		AMainCharacter* InMainCharacter, 
-		EAbilityInputType InputType
-	);
-	// デストラクタ
-	~FSearchAbility();
+	USearchAbility();
+
+	// 初期化処理
+	void Initialize(AMainCharacter* Owner, EAbilityInputType InputType);
+	// 終了時処理
+	void Terminate();
 
 	// 毎フレームの更新処理
 	void Tick(double DeltaTime) override;
@@ -43,4 +48,10 @@ private:
 
 	// 発見したオブジェクトを管理する配列
 	TArray<AGroundObject*> FoundObjects;
+	// 中、動く円のスプライトコンポネント
+	TObjectPtr<UPaperSpriteComponent> InnerSpriteComponent;
+	// 外、動かない円のスプライトコンポネント
+	TObjectPtr<UPaperSpriteComponent> OuterSpriteComponent;
+
+	TObjectPtr<UPaperSprite> CircleSprite;
 };

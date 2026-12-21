@@ -99,21 +99,19 @@ void AMainCharacter::BeginPlay()
 		this, &AMainCharacter::OnWaterOverlapBegin
 	);
 
-	TArray<UPaperSpriteComponent*> SpriteComponents;
-	GetComponents<UPaperSpriteComponent>(SpriteComponents);
-	for (UPaperSpriteComponent* Component : SpriteComponents)
+	// 能力に使うためのスプライトコンポネントを取得・保存する
+	TArray<UPaperSpriteComponent*> AbilitySprites;
+
+	GetComponents<UPaperSpriteComponent>(AbilitySprites);
+
+	for (UPaperSpriteComponent* Sprite : AbilitySprites)
 	{
-		if (Component->ComponentHasTag(TEXT("AbilitySprite1")))
+		if (Sprite)
 		{
-			OuterSearchSprite = Component;
-		}
-		else if (Component->ComponentHasTag(TEXT("AbilitySprite2")))
-		{
-			InnerSearchSprite = Component;
-		}
-		else if (Component->ComponentHasTag(TEXT("AbilitySprite3")))
-		{
-			WaterSprite = Component;
+			FAbilitySpritePair Pair;
+			Pair.SpriteComponent = Sprite;
+			Pair.bIsInUse = false;
+			AbilitySpritePairs.Add(Pair);
 		}
 	}
 
@@ -315,6 +313,21 @@ void AMainCharacter::InitPlayerStatus()
 	bIsPushingStone = false;
 
 	m_bUesingAbility = false;
+
+	// 移動コンポネントの処理を止める
+	MovementComponent->StopMovementImmediately();
+
+	// 使用中の能力がある場合、能力を解除
+	for (auto* Ability : CurrentAbilities)
+	{
+		if (Ability->IsActivating())
+		{
+			Ability->Deactivate();
+			Ability->Terminate();
+		}
+	}
+
+	CurrentAbilities.Empty();
 }
 
 // プレイヤー状態を更新する
@@ -380,9 +393,10 @@ void AMainCharacter::ApplyCharacterFormData()
 // 能力を生成する
 void AMainCharacter::ApplyAbilities()
 {
-	for (auto* Ability : CurrentAbilities)
+	// 能力の終了時処理
+	for (UAbilityBase* Ability : CurrentAbilities)
 	{
-		delete Ability;
+		Ability->Terminate();
 	}
 	CurrentAbilities.Empty();
 
@@ -395,23 +409,47 @@ void AMainCharacter::ApplyAbilities()
 		break;
 
 	case ETransformState::Rabbit:
-		CurrentAbilities.Add(new FJumpAbility(this, EAbilityInputType::MainAbility));
-		CurrentAbilities.Add(new FDigAbility(this, EAbilityInputType::SubAbility));
+	{
+		UJumpAbility* JumpAbility = NewObject<UJumpAbility>(this);
+		JumpAbility->Initialize(this, EAbilityInputType::MainAbility);
+		CurrentAbilities.Add(JumpAbility);
+
+		UDigAbility* DigAbility = NewObject<UDigAbility>(this);
+		DigAbility->Initialize(this, EAbilityInputType::SubAbility);
+		CurrentAbilities.Add(DigAbility);
 		break;
+	}
 
 	case ETransformState::Elephant:
-		CurrentAbilities.Add(new FSuctionAbility(this, EAbilityInputType::MainAbility));
-		CurrentAbilities.Add(new FShotAbility(this, EAbilityInputType::SubAbility));
+	{
+		USuctionAbility* SuctionAbility = NewObject<USuctionAbility>(this);
+		SuctionAbility->Initialize(this, EAbilityInputType::MainAbility);
+		CurrentAbilities.Add(SuctionAbility);
+
+		UShotAbility* ShotAbility = NewObject<UShotAbility>(this);
+		ShotAbility->Initialize(this, EAbilityInputType::SubAbility);
+		CurrentAbilities.Add(ShotAbility);
 		break;
+	}
 
 	case ETransformState::Owl:
 		break;
 
 	case ETransformState::Fox:
-		CurrentAbilities.Add(new FSearchAbility(this, EAbilityInputType::MainAbility));
-		CurrentAbilities.Add(new FDigAbility(this, EAbilityInputType::SubAbility));
-		CurrentAbilities.Add(new FPounceAbility(this, EAbilityInputType::SubAbility));
+	{
+		USearchAbility* Ability = NewObject<USearchAbility>(this);
+		Ability->Initialize(this, EAbilityInputType::MainAbility);
+		CurrentAbilities.Add(Ability);
+
+		UDigAbility* SubAbility = NewObject<UDigAbility>(this);
+		SubAbility->Initialize(this, EAbilityInputType::SubAbility);
+		CurrentAbilities.Add(SubAbility);
+
+		UPounceAbility* PounceAbility = NewObject<UPounceAbility>(this);
+		PounceAbility->Initialize(this, EAbilityInputType::SubAbility);
+		CurrentAbilities.Add(PounceAbility);
 		break;
+	}
 
 	}
 }
@@ -532,7 +570,7 @@ bool AMainCharacter::UseAbilityCheck()
 		FVector End = GetActorLocation() + ForwardVector * 70.f;
 
 		//デバッグ確認用のラインを描画
-		DrawDebugLine(GetWorld(), Start, End, FColor::Green, false, 5.0f);
+		// DrawDebugLine(GetWorld(), Start, End, FColor::Green, false, 5.0f);
 
 		//コリジョン判定で無視する項目を指定（今回はこのActor自分自身。thisポインタで指定）
 		FCollisionQueryParams CollisionParams;
@@ -795,6 +833,43 @@ void AMainCharacter::SetOvergrownPathvector(FVector2f movementvector)
 	}
 }
 
+// 利用できるスプライトコンポネントを取得する
+UPaperSpriteComponent* AMainCharacter::GetAbilitySpriteComponent()
+{
+	for (FAbilitySpritePair& Pair : AbilitySpritePairs)
+	{
+		if (Pair.bIsInUse)
+		{
+			continue;
+		}
+
+		Pair.bIsInUse = true;
+		return Pair.SpriteComponent;
+	}
+
+	return nullptr;
+}
+
+// 利用しているスプライトコンポネントを解放する
+void AMainCharacter::ResetAbilitySpriteComponent(UPaperSpriteComponent* ResetTarget)
+{
+	for (FAbilitySpritePair& Pair : AbilitySpritePairs)
+	{
+		if (Pair.SpriteComponent == ResetTarget)
+		{
+			ResetTarget->SetVisibility(false);
+			Pair.bIsInUse = false;
+			return;
+		}
+	}
+}
+
+// 名前に対応するスプライトを取得する
+UPaperSprite* AMainCharacter::GetSprite(const FString& SpriteName)
+{
+	return SpriteMap.FindRef(SpriteName);
+}
+
 // 衝突開始時呼び出される
 void AMainCharacter::OnOverlapBegin(
 	UPrimitiveComponent* OverlappedComponent,
@@ -854,7 +929,7 @@ void AMainCharacter::OnSearchOverlapBegin(
 
 		if (Ability->GetAbilityType() == EAbilityType::Pounce)
 		{
-			auto* PounceAbility = static_cast<FPounceAbility*>(Ability);
+			auto* PounceAbility = static_cast<UPounceAbility*>(Ability);
 			if (auto* GroundObject = Cast<AGroundObject>(OtherActor))
 			{
 				PounceAbility->AddFoundObject(GroundObject);
@@ -884,7 +959,7 @@ void AMainCharacter::OnSearchOverlapEnd(
 
 		if (Ability->GetAbilityType() == EAbilityType::Pounce)
 		{
-			auto* PounceAbility = static_cast<FPounceAbility*>(Ability);
+			auto* PounceAbility = static_cast<UPounceAbility*>(Ability);
 			if (auto* GroundObject = Cast<AGroundObject>(OtherActor))
 			{
 				PounceAbility->RemoveFoundObject(GroundObject);
@@ -914,11 +989,13 @@ void AMainCharacter::OnWaterOverlapBegin(
 		if (!Ability)
 			continue;
 
-		AGimmickBase* pLiftObject = Cast<AGimmickBase>(OtherActor);
-		float Check = pLiftObject->IsAbliltycheck(Ability->GetAbilityType());
-		if (Check)
+		if (AGimmickBase* pLiftObject = Cast<AGimmickBase>(OtherActor))
 		{
-			pLiftObject->Gimmick();
+			float Check = pLiftObject->IsAbliltycheck(Ability->GetAbilityType());
+			if (Check)
+			{
+				pLiftObject->Gimmick();
+			}
 		}
 	}
 }

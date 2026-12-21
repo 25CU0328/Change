@@ -3,29 +3,18 @@
 #include "Change/Gimmick/GroundObject.h"
 
 // コンストラクタ
-FDigAbility::FDigAbility(
-	AMainCharacter* InMainCharacter,
-	EAbilityInputType InputType
-)
-	: FAbilityBase(InMainCharacter, InputType)
-{		
-
-}
-
-// デストラクタ
-FDigAbility::~FDigAbility()
+UDigAbility::UDigAbility()
 {
-
 }
 
 // 毎フレームの更新処理
-void FDigAbility::Tick(double DeltaTime)
+void UDigAbility::Tick(double DeltaTime)
 {
 
 }
 
 // 能力発動時の処理
-void FDigAbility::OnActivate()
+void UDigAbility::OnActivate()
 {
 	auto Gimmicks = MainCharacter->GetGimmicks();
 
@@ -41,7 +30,7 @@ void FDigAbility::OnActivate()
 }
 
 // 能力解除時の処理
-void FDigAbility::OnDeactivate()
+void UDigAbility::OnDeactivate()
 {
 
 }

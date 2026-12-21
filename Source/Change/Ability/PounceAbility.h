@@ -2,17 +2,15 @@
 
 #include "AbilityBase.h"
 #include "Change/Gimmick/GroundObject.h"
+#include "PounceAbility.generated.h"
 
-class FPounceAbility : public FAbilityBase
+UCLASS()
+class CHANGE_API UPounceAbility : public UAbilityBase
 {
+	GENERATED_BODY()
+
 public:
-	// コンストラクタ
-	FPounceAbility(
-		AMainCharacter* InMainCharacter,
-		EAbilityInputType InputType
-	);
-	// デストラクタ
-	~FPounceAbility();
+	UPounceAbility();
 
 	// 毎フレームの更新処理
 	void Tick(double DeltaTime) override;

@@ -4,23 +4,13 @@
 #include "Components/SphereComponent.h"
 
 // コンストラクタ
-FPounceAbility::FPounceAbility(
-	AMainCharacter* InMainCharacter,
-	EAbilityInputType InputType
-)
-	: FAbilityBase(InMainCharacter, InputType)
+UPounceAbility::UPounceAbility()
 {
 	AbilityType = EAbilityType::Pounce;
 }
 
-// デストラクタ
-FPounceAbility::~FPounceAbility()
-{
-
-}
-
 // 毎フレームの更新処理
-void FPounceAbility::Tick(double DeltaTime)
+void UPounceAbility::Tick(double DeltaTime)
 {
 	if (!IsActivating())
 		return;
@@ -45,7 +35,7 @@ void FPounceAbility::Tick(double DeltaTime)
 }
 
 // 見つかったオブジェクトを追加
-void FPounceAbility::AddFoundObject(AGroundObject* NewObject)
+void UPounceAbility::AddFoundObject(AGroundObject* NewObject)
 {
 	if (!IsValid(NewObject))
 		return;
@@ -57,7 +47,7 @@ void FPounceAbility::AddFoundObject(AGroundObject* NewObject)
 }
 
 // 見つかったオブジェクトを削除
-void FPounceAbility::RemoveFoundObject(AGroundObject* NewObject)
+void UPounceAbility::RemoveFoundObject(AGroundObject* NewObject)
 {
 	if (!IsValid(NewObject))
 		return;
@@ -69,7 +59,7 @@ void FPounceAbility::RemoveFoundObject(AGroundObject* NewObject)
 }
 
 // 能力発動時の処理
-void FPounceAbility::OnActivate()
+void UPounceAbility::OnActivate()
 {
 	if (FoundObjects.Num() == 0)
 	{
@@ -97,13 +87,13 @@ void FPounceAbility::OnActivate()
 }
 
 // 能力解除時の処理
-void FPounceAbility::OnDeactivate()
+void UPounceAbility::OnDeactivate()
 {
 	FoundObjects.Empty();
 }
 
 // 飛びかかる時の位置を計算する
-FVector FPounceAbility::GetPounceLocation(FVector p1, FVector p2, FVector p3, float t)
+FVector UPounceAbility::GetPounceLocation(FVector p1, FVector p2, FVector p3, float t)
 {
 	t = FMath::Clamp(t, 0.0f, 1.0f);
 
@@ -113,7 +103,7 @@ FVector FPounceAbility::GetPounceLocation(FVector p1, FVector p2, FVector p3, fl
 }
 
 // 一番近いオブジェクトを取得する
-AGroundObject* FPounceAbility::GetClosestObject()
+AGroundObject* UPounceAbility::GetClosestObject()
 {
 	if (!IsValid(MainCharacter))
 		return nullptr;

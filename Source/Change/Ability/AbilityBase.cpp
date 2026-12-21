@@ -1,8 +1,14 @@
 ﻿
 #include "AbilityBase.h"
 
+UAbilityBase::UAbilityBase()
+	: MainCharacter(nullptr)
+	, ActivateInputType(EAbilityInputType::None)
+{
+}
+
 // 毎フレーム更新する処理
-void FAbilityBase::Tick(double DeltaTime)
+void UAbilityBase::Tick(double DeltaTime)
 {
     if (bIsActivating && ActivateTime > 0.0f)
     {
@@ -28,7 +34,7 @@ void FAbilityBase::Tick(double DeltaTime)
 }
 
 // 能力を発動する
-void FAbilityBase::Activate()
+void UAbilityBase::Activate()
 {
     if (!IsActivatable())
     {
@@ -42,7 +48,7 @@ void FAbilityBase::Activate()
 }
 
 // 能力を解除する
-void FAbilityBase::Deactivate()
+void UAbilityBase::Deactivate()
 {
     if (!IsActivating())
     {

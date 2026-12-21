@@ -7,23 +7,13 @@
 #include "CollisionQueryParams.h"
 
 // コンストラクタ
-FJumpAbility::FJumpAbility(
-	AMainCharacter* InMainCharacter,
-	EAbilityInputType InputType
-)
-	: FAbilityBase(InMainCharacter, InputType)
+UJumpAbility::UJumpAbility()
 {
-
-}
-// デストラクタ
-FJumpAbility::~FJumpAbility()
-{
-
 }
 
 
 // 毎フレームの更新処理
-void FJumpAbility::Tick(double DeltaTime)
+void UJumpAbility::Tick(double DeltaTime)
 {
 	if (!IsActivating())
 		return;
@@ -41,7 +31,7 @@ void FJumpAbility::Tick(double DeltaTime)
 }
 
 // 能力発動時の処理
-void FJumpAbility::OnActivate()
+void UJumpAbility::OnActivate()
 {
 	// キャラクターの向きに対応する方向ベクトルを取得
 	FVector ForwardVector = MainCharacter->GetForwardVector();
@@ -86,12 +76,12 @@ void FJumpAbility::OnActivate()
 }
 
 // 能力解除時の処理
-void FJumpAbility::OnDeactivate()
+void UJumpAbility::OnDeactivate()
 {
 	bIsActivating = false;
 }
 
-FVector FJumpAbility::GetJumpLocation(FVector p1, FVector p2, FVector p3, float t)
+FVector UJumpAbility::GetJumpLocation(FVector p1, FVector p2, FVector p3, float t)
 {
 	t = FMath::Clamp(t, 0.0f, 1.0f);
 

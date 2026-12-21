@@ -1,17 +1,15 @@
-#pragma once
+﻿#pragma once
 
 #include "AbilityBase.h"
+#include "SuctionAbility.generated.h"
 
-class FSuctionAbility : public FAbilityBase
+UCLASS()
+class CHANGE_API USuctionAbility : public UAbilityBase
 {
+	GENERATED_BODY()
+
 public:
-	//コンストラクタ
-	FSuctionAbility(
-		AMainCharacter* InMainCharacter,
-		EAbilityInputType InputType
-	);
-	// デストラクタ
-	~FSuctionAbility();
+	USuctionAbility();
 
 	// 毎フレームの更新処理
 	void Tick(double DeltaTime) override;
@@ -25,4 +23,5 @@ protected:
 private:
 	// タイマー
 	float mTimer;
+
 };
