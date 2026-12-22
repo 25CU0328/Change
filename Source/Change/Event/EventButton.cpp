@@ -4,10 +4,13 @@
 #include "EventButton.h"
 
 #include "Change/Event/GameEventSubsystem.h"
+#include "PaperSprite.h"
 
 // ウィジェットコンポネント
 #include "Components/TextBlock.h"
 #include "Components/Button.h"
+#include "Components/Image.h"
+
 
 void UEventButton::NativePreConstruct()
 {
@@ -26,6 +29,19 @@ void UEventButton::NativePreConstruct()
             this,
             &UEventButton::OnButtonClicked
         );
+    }
+
+    if (ButtonImage)
+    {
+        if (ButtonSprite)
+        {
+            ButtonImage->SetBrushFromAtlasInterface(ButtonSprite);
+            ButtonImage->SetVisibility(ESlateVisibility::Visible);
+        }
+        else
+        {
+            ButtonImage->SetVisibility(ESlateVisibility::Collapsed);
+        }
     }
 }
 
@@ -48,4 +64,15 @@ void UEventButton::OnButtonClicked()
     }
 
     EventSubsystem->SendEvent(EventType, EventMessage);
+}
+
+// ボタンに表示するスプライトを設定する
+void UEventButton::SetButtonSprite(UPaperSprite* NewSprite)
+{
+    ButtonSprite = NewSprite;
+
+    if (ButtonImage)
+    {
+        ButtonImage->SetBrushFromAtlasInterface(NewSprite);
+    }
 }
