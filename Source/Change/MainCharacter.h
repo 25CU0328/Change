@@ -287,6 +287,9 @@ private:
 
 	// ルームリセット時呼び出されるメソッド
 	void OnRoomReset(const FString& Message);
+
+	// 動物に変身するイベントを受けった時の処理
+	void OnTransformAnimal(const FString& Message);
 private:
 	//アビリティ使用状態フラグ
 

@@ -122,7 +122,13 @@ void AMainCharacter::BeginPlay()
 		this,
 		&AMainCharacter::OnRoomReset
 	);
+	EventManager->Register<AMainCharacter>(
+		EGameEvent::Transform,
+		this,
+		&AMainCharacter::OnTransformAnimal
+	);
 
+	
 	auto CapsuleCollider = GetCapsuleComponent();
 	CapsuleCollider->OnComponentBeginOverlap.AddDynamic(
 		this, &AMainCharacter::OnOverlapBegin
@@ -460,6 +466,9 @@ void AMainCharacter::SetTransformState(ETransformState NewState)
 	if (bIsPushingStone || bDiving || bHaveWater)
 		return;
 
+	if (NewState == ETransformState::None)
+		return;
+
 	// すでに能力を使用中の場合は変身できない
 	if (IsUsingAbility())
 		return;
@@ -688,6 +697,37 @@ void AMainCharacter::OnRoomReset(const FString& Message)
 
 	// 変身データを更新する
 	ApplyCharacterFormData();
+}
+
+// 動物に変身するイベントを受けった時の処理
+void AMainCharacter::OnTransformAnimal(const FString& Message)
+{
+	const UEnum* EnumPtr = StaticEnum<ETransformState>();
+
+	if (!EnumPtr)
+	{
+		UE_LOG(
+			LogTemp,
+			Warning,
+			TEXT("OnTransformAnimal !EnumPtr")
+		);
+		return;
+	}
+
+	const int64 EnumInt = EnumPtr->GetValueByNameString(Message);
+
+	if (EnumInt == INDEX_NONE)
+	{
+		UE_LOG(
+			LogTemp,
+			Warning,
+			TEXT("OnTransformAnimal INDEX_NONE")
+		);
+
+		return;
+	}
+
+	SetTransformState(static_cast<ETransformState>(EnumInt));
 }
 
 // ダッシュ使用時の処理
